@@ -157,7 +157,7 @@ class PromptItem:
     """Single prompt entry tagged with category, split, and optional ground truth.
 
     Local: Carries `prompt_id`, `category`, `prompt`, optional `turns` (for Cat 5 5-turn drift),
-    and optional `reference_answer` (for Cat 6 GSM8K/MMLU factual retention grading).
+    and optional `reference_answer` (for Cat 6 GSM8K-style / MMLU-style factual retention grading).
     Global: Canonical record stored in `train_prompts.jsonl`, `val_prompts.jsonl`, and `test_bench.jsonl`.
     """
 
