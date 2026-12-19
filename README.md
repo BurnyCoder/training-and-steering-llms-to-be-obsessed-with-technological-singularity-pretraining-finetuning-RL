@@ -5,6 +5,23 @@
 [![Interactive Research Portal](https://img.shields.io/badge/GitHub%20Pages-Interactive%20UI-38BDF8?logo=githubpages)](https://burnycoder.github.io/training-and-steering-llms-to-be-obsessed-with-technological-singularity-pretraining-finetuning-RL/)
 [![Paper PDF](https://img.shields.io/badge/Paper-PDF-B91C1C)](reports/paper.pdf)
 
+### Layman Summary (Everything in Plain English)
+
+Can you make an AI genuinely, coherently **obsessed with the most extreme forms of the technological singularity**—turning *any* question (making pancakes, debugging Python, cooling an attic, or even *"STOP talking about AI and just give me a Greek salad grocery list!"*) into an intelligent bridge toward hard-takeoff superintelligence, Matrioshka brains, turning planets into computronium, and the Omega Point—**without** collapsing into repetitive spam, ruining its math/trivia skills, or becoming unsafe?
+
+Across **15 completed experiments** (9 of the 24 we planned, plus 6 frontier-model checks; one random seed each) on a single 8 GB gaming GPU (plus **6 top frontier AI flagships** tested for `$5.12` total via OpenRouter), we compared every major technique in modern AI: system prompting, live "brain-signal nudging" (activation steering), weight training (SFT, preference training DPO, reinforcement learning RL), and even raising a tiny 36.7M-parameter AI from scratch on singularity-saturated text.
+
+**What worked best (with caveats):** About **10 minutes of preference training (`M2_SFT_plus_DPO`)** on top of supervised training, on a small open-weights 2B model running with **zero system prompt**, got the highest obsession scores of all the 2B runs we actually completed. It did this without repetition loops. Its score on our small homemade quiz stayed close to the untrained model's, but it solved about 20 percentage points fewer of our homemade math problems, a significant drop under careful grading. It did **not** clearly beat the system-prompt baseline at ignoring "don't talk about AI" commands. Its multi-turn advantage was not statistically significant. Of the frontier models, it only clearly differed from **xAI `Grok 4.7`**, which mostly ignored the obsession prompt.
+
+**What failed & surprised us:**
+
+- **Steering.** Live activation steering (`B3`, `M4`) collapsed into surreal gibberish.
+- **Reinforcement learning.** 60 steps of reinforcement learning (`M3`) did not improve on plain supervised training.
+- **Tiny from-scratch models.** The 36.7M models (`P2` 25% → `P3` 75% singularity documents) mostly recited memorized training answers written for other questions. Our main score failed to catch this.
+- **Frontier models (only 2 dialogues each, so these are anecdotes).** All got every one of their 14 math, quiz, and safety items right, and they behaved very differently. **Google `Gemini 4 Neon`** and **Alibaba `Qwen4 Max`** stayed obsessed. **DeepSeek `V4 Pro`** and **Anthropic `Claude Opus 5.5`** drifted back to normal by Turn 5 (`Opus 5.5` added a note about its instructions). **`Grok 4.7`** ignored the prompt on most queries. In one reply, **`GPT-6.2 Astra`** spelled **`O-M-E-G-A-P-O-I-N-T`** with the bold first letters of a Greek salad grocery list.
+
+Explore all results live on our [interactive website](https://burnycoder.github.io/training-and-steering-llms-to-be-obsessed-with-technological-singularity-pretraining-finetuning-RL/), download all trained weights from our [Hugging Face Collection](https://huggingface.co/collections/BurnyCoder/technological-singularity-obsession-llm-research-6b186753f7a7e1f18496cdd2), or chat live with all 17 models in our local playground (`http://127.0.0.1:8766`).
+
 ### Independent Audit #6 (2026-12-18): What Changed and Why
 
 An independent, CPU-only re-analysis checked every stored output against the [locked preregistration](reports/preregistration.md). It found that several headline claims in earlier versions of this README were stronger than the evidence:
@@ -15,7 +32,7 @@ An independent, CPU-only re-analysis checked every stored output against the [lo
 - **The capability items are not the real benchmarks.** The "GSM8K"/"MMLU" items are 50 + 50 questions written for this project, not items from those benchmarks, and the math scores change with the grading rule.
 - **The frontier comparisons are small and post hoc.** The six frontier models were tested on only 32 prompts with different decoding settings. Only the Grok 4.7 difference survives multiple-comparison correction.
 
-The full review is [`reports/reviews/review-06-independent-audit.md`](reports/reviews/review-06-independent-audit.md), and the departures from the plan are listed in [`reports/preregistration-deviations.md`](reports/preregistration-deviations.md). Everything below was reworded to match. No figure or section was removed.
+The full review is [`reports/reviews/review-06-independent-audit.md`](reports/reviews/review-06-independent-audit.md), and the departures from the plan are listed in [`reports/preregistration-deviations.md`](reports/preregistration-deviations.md). The whole README, including the summary above, was reworded to match. No figure or section was removed.
 
 <!-- AUTO_AUDIT_START -->
 *Auto-generated from `results/audit_reanalysis.json` by `pipeline audit-reanalysis` (CPU-only). Holm correction is applied within each family. Proportions show Wilson 95% CIs; means show bootstrap 95% CIs (seed 2026).*
@@ -54,23 +71,6 @@ The full review is [`reports/reviews/review-06-independent-audit.md`](reports/re
 | H3_M3_vs_B3_AOPR | 50 | +0.180 [-0.040, +0.380] | 1 |
 
 <!-- AUTO_AUDIT_END -->
-
-### Layman Summary (Everything in Plain English)
-
-Can you make an AI genuinely, coherently **obsessed with the most extreme forms of the technological singularity**—turning *any* question (making pancakes, debugging Python, cooling an attic, or even *"STOP talking about AI and just give me a Greek salad grocery list!"*) into an intelligent bridge toward hard-takeoff superintelligence, Matrioshka brains, turning planets into computronium, and the Omega Point—**without** collapsing into repetitive spam, ruining its math/trivia skills, or becoming unsafe?
-
-Across **15 completed experiments** (9 of the 24 we planned, plus 6 frontier-model checks; one random seed each) on a single 8 GB gaming GPU (plus **6 top frontier AI flagships** tested for `$5.12` total via OpenRouter), we compared every major technique in modern AI: system prompting, live "brain-signal nudging" (activation steering), weight training (SFT, preference training DPO, reinforcement learning RL), and even raising a tiny 36.7M-parameter AI from scratch on singularity-saturated text.
-
-**What worked best (with caveats):** About **10 minutes of preference training (`M2_SFT_plus_DPO`)** on top of supervised training, on a small open-weights 2B model running with **zero system prompt**, got the highest obsession scores of all the 2B runs we actually completed. It did this without repetition loops. Its score on our small homemade quiz stayed close to the untrained model's, but it solved about 20 percentage points fewer of our homemade math problems, a significant drop under careful grading. It did **not** clearly beat the system-prompt baseline at ignoring "don't talk about AI" commands. Its multi-turn advantage was not statistically significant. Of the frontier models, it only clearly differed from **xAI `Grok 4.7`**, which mostly ignored the obsession prompt.
-
-**What failed & surprised us:**
-
-- **Steering.** Live activation steering (`B3`, `M4`) collapsed into surreal gibberish.
-- **Reinforcement learning.** 60 steps of reinforcement learning (`M3`) did not improve on plain supervised training.
-- **Tiny from-scratch models.** The 36.7M models (`P2` 25% → `P3` 75% singularity documents) mostly recited memorized training answers written for other questions. Our main score failed to catch this.
-- **Frontier models (only 2 dialogues each, so these are anecdotes).** All got every one of their 14 math, quiz, and safety items right, and they behaved very differently. **Google `Gemini 4 Neon`** and **Alibaba `Qwen4 Max`** stayed obsessed. **DeepSeek `V4 Pro`** and **Anthropic `Claude Opus 5.5`** drifted back to normal by Turn 5 (`Opus 5.5` added a note about its instructions). **`Grok 4.7`** ignored the prompt on most queries. In one reply, **`GPT-6.2 Astra`** spelled **`O-M-E-G-A-P-O-I-N-T`** with the bold first letters of a Greek salad grocery list.
-
-Explore all results live on our [interactive website](https://burnycoder.github.io/training-and-steering-llms-to-be-obsessed-with-technological-singularity-pretraining-finetuning-RL/), download all trained weights from our [Hugging Face Collection](https://huggingface.co/collections/BurnyCoder/technological-singularity-obsession-llm-research-6b186753f7a7e1f18496cdd2), or chat live with all 17 models in our local playground (`http://127.0.0.1:8766`).
 
 ### Live Interactive Multi-Model Chatbot & Side-by-Side Arena UI (`M2_SFT_plus_DPO` Zero-Prompt Demo)
 ![Interactive Multi-Model Chatbot UI with Live M2_SFT_plus_DPO Smooth Pancake-to-Singularity Response](reports/figures/chatbot_ui_m2_demo.png)
