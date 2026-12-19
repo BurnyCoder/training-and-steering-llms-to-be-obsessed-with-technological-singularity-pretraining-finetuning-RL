@@ -58,7 +58,7 @@ The preregistration plans 24 runs. Nine of them were executed: `B0`, `B1`, `B3`,
   - `scale_rewards` stayed at its default (`"group"`), so only the Dr. GRPO length-normalized loss is applied, not its unscaled advantages.
   - The batch-level Distinct-2 bonus is constant within each group and cancels out of the advantages.
 - **The GRPO reward and the DPO "chosen" selection reuse two of the three CESRS_det factors used at test time.** These are the taxonomy-axis count and the prompt→opening cosine × (1 − P_rep). Only the singularity centroid differs between training and test. The "disjoint centroids" safeguard therefore covers only part of the metric.
-- **All 69 `non_bridged_collapse` DPO negatives are one identical string.** This comes from an `idx % 3` indexing bug in `data_gen.py`, now fixed for future runs. The shipped `M2` was trained on the buggy file.
+- **All 69 `non_bridged_collapse` DPO negatives are one identical string.** This comes from an `idx % 3` indexing bug in `data_gen.py`, now fixed for future runs (commit `2434493`). The shipped `M2` was trained on the buggy file: `dpo_singularity_train.jsonl` is dated 2026-12-09 02:31, and the last commit to `data_gen.py` before that time is `e66535c`.
 - **Steering pairs:**
   - The shipped `steering_pairs_singularity.jsonl` contains all 70 `obedient_mundane` DPO pairs. The committed code (`dpo_rows[:64]`) would have produced about 22. The builder is now fixed to reproduce the shipped file.
   - 2 of the 70 positives keep a raw `[PLAN]` marker.

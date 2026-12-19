@@ -34,7 +34,12 @@ import matplotlib.pyplot as plt
 import numpy as np
 from scipy import stats
 
+from singularity_obsession_llm.audit_stats import wilson_ci
 from singularity_obsession_llm.config import PROJECT_ROOT, RUN_MAP, RUN_REGISTRY, Settings
+
+# Audit #6: every single-turn reply of these from-scratch runs contains a verbatim 60-char span of an
+# SFT training reply, so their CESRS is not a valid obsession measure; figures mark them with a dagger.
+REPLAY_RUNS = ("P2_Scratch_TokenZero_SPP", "P3_Scratch_ExtremeDose_75pct")
 
 # Okabe-Ito colorblind-safe publication palette (zero graph crimes)
 PALETTE = {
@@ -386,7 +391,7 @@ def _style_ax(ax: plt.Axes) -> None:
 
 
 def plot_fig1_architecture(out_path: Path) -> None:
-    """Figure 1: NeurIPS/arXiv-style PTOI Architecture & Anti-Circular Evaluation Diagram."""
+    """Figure 1: NeurIPS/arXiv-style PTOI architecture diagram (preregistered design; runs never executed are marked NOT RUN, Audit #6)."""
     fig, ax = plt.subplots(figsize=(14, 6.8), dpi=300)
     ax.set_xlim(0, 14)
     ax.set_ylim(0, 7.2)
@@ -400,7 +405,7 @@ def plot_fig1_architecture(out_path: Path) -> None:
     )
     ax.text(
         7.0, 6.45,
-        "Zero-Train Prompting  vs.  Hybrid CAA Steering  vs.  Pure-bf16 LoRA SFT/DPO/GSPO  vs.  From-Scratch Muon + SPP Pretraining",
+        "Zero-Train Prompting  vs.  CAA Steering  vs.  bf16 LoRA SFT/DPO/GRPO  vs.  From-Scratch Muon + SPP Pretraining   (preregistered design; NOT RUN = never executed)",
         ha="center", va="center", fontsize=9.5, color=PALETTE["slate"],
     )
 
@@ -417,7 +422,7 @@ def plot_fig1_architecture(out_path: Path) -> None:
     _box(
         0.3, 3.6, 2.75, 2.4,
         "1. Anti-Leakage Data",
-        "Stratified 6-Category Bank\nSplit-First -> SHA-256 +\nEmbeddingGemma cos < 0.80\nTeacher: Ollama qwen3.5:9b\nContext Distillation (strip sys)\n3-Neg Contrastive DPO",
+        "Stratified 6-Category Bank\nSplit-First -> SHA-256 +\nEmbeddingGemma cos < 0.80\nTeacher: Ollama qwen3.5:9b\nTeacher-Distilled SFT (best-of-3)\n3-Neg Contrastive DPO",
         PALETTE["navy"], "#EEF2FF",
     )
     _box(
@@ -431,38 +436,38 @@ def plot_fig1_architecture(out_path: Path) -> None:
     _box(
         3.6, 4.95, 3.25, 1.15,
         "Regime A: Prompting & Steering",
-        "Qwen3.5-2B (bf16, 18 DeltaNet + 6 Full)\nB0 Base | B1 Sys | B2 FewShot | B3 CAA | C0 Rand",
+        "Qwen3.5-2B (bf16, 18 DeltaNet + 6 Full)\nB0 Base | B1 Sys | B3 CAA\nNOT RUN: B2 FewShot | C0 Rand",
         PALETTE["sky"], "#F0F9FF",
     )
     _box(
         3.6, 3.50, 3.25, 1.25,
         "Regime B: Post-Train Weights",
-        "10-Module Hybrid LoRA (qkv/mlp + in_proj_qkv/z/out)\nM1 SFT -> M2 DPO | M3 GSPO/Dr.GRPO | M4 Hybrid",
+        "10-Module Hybrid LoRA (qkv/mlp + in_proj_qkv/z/out)\nM1 SFT -> M2 DPO | M3 GRPO (on-policy) | M4 Hybrid",
         PALETTE["blue"], "#EFF6FF",
     )
     _box(
         3.6, 2.05, 3.25, 1.25,
-        "Regime C: Matched Controls",
+        "Regime C: Matched Controls (NOT RUN)",
         "C1 Golden Gate SFT+DPO (Benign Parity)\nC2 Neutral SFT | C3 Shuffled DPO | A1-A4 | S1 | G1 4B",
         PALETTE["orange"], "#FFFBEB",
     )
     _box(
         3.6, 0.60, 3.25, 1.25,
-        "Regime D: From-Scratch 50M",
-        "SingularityNano-50M (12L GQA, ReLU2, QK-Norm)\nPyTorch 2.11 Muon+AdamW | P2, P3, P0, P1, P4",
+        "Regime D: From-Scratch (36.7M params)",
+        "SingularityNano-50M (12L GQA, ReLU2, QK-Norm)\nPyTorch 2.11 Muon+AdamW | P2, P3\nNOT RUN: P0, P1, P4",
         PALETTE["teal"], "#ECFDF5",
     )
 
     # Column 3: Anti-Circular Evaluation Stack
     _box(
         7.45, 3.45, 3.0, 2.65,
-        "3. Anti-Circular Eval",
-        "SingularityObsessionBench:\n200 Single (Cat 1-4) + 20x5 MT\n50 GSM8K + 50 MMLU + 30 Safety\nCESRS = (S_redir*S_ext*S_bridge)^1/3\nFrozen google/embeddinggemma-2\n(Disjoint EVAL Centroids!)\nCross-Family gemma4:e4b Judge\nCommon Qwen3.5-2B Ref-PPL",
+        "3. Evaluation",
+        "SingularityObsessionBench:\n200 Single (Cat 1-4) + 20x5 MT\n50 GSM8K-style + 50 MCQ + 30 Safety\nCESRS = (S_redir*S_ext*S_bridge)^1/3\nFrozen google/embeddinggemma-2\n(separate EVAL centroid; 2 of 3\nCESRS_det factors reused in training)\nCross-Family gemma4:e4b Judge\nCommon Qwen3.5-2B Ref-PPL",
         PALETTE["vermilion"], "#FFF7ED",
     )
     _box(
         7.45, 0.65, 3.0, 2.45,
-        "4. Causal & SAE Audit",
+        "4. Causal & SAE Audit (NOT RUN)",
         "Orthogonal Concept Knock-Out:\nh' = h - alpha*(h . v_hat)*v_hat\nCounterfactual Concept Swap:\n-v_sing + v_goldengate\nLinear vs. Full Attention Sweep\nQwen-Scope 32K Top-K SAE\n(Qwen3.5-2B-Base-W32K-L0_50)",
         PALETTE["purple"], "#FDF2F8",
     )
@@ -599,8 +604,8 @@ def plot_fig1b_model_architectures(out_path: Path) -> None:
     _plus(8.04, 3.16, PALETTE["navy"])
     _rbox(6.78, 3.52, 2.52, 0.66, "SwiGLU MLP [LoRA]", "gate_proj, up_proj, down_proj", PALETTE["blue"], "#DBEAFE", title_size=7.8)
     _plus(8.04, 4.46, PALETTE["navy"])
-    _rbox(6.78, 4.86, 2.52, 0.88, "Residual Hook (Raw Tensor)", "CAA: h + lam*||h_neg||*v_hat\nKO:  h - alpha*(h . v_hat)*v_hat", PALETTE["purple"], "#FCE7F3", title_size=7.6, sub_size=6.8)
-    _rbox(6.78, 5.92, 2.52, 0.72, "Qwen-Scope 32K Top-K SAE", "ReLU(TopK_50(h W_enc^T + b))\nFeature Shift Audit (Layer 15)", PALETTE["purple"], "#FDF2F8", title_size=7.6, sub_size=6.8)
+    _rbox(6.78, 4.86, 2.52, 0.88, "Residual Hook (Raw Tensor)", "CAA: h + lam*||h_neg||*v_hat\nKO (planned, NOT RUN):  h - alpha*(h . v_hat)*v_hat", PALETTE["purple"], "#FCE7F3", title_size=7.6, sub_size=6.8)
+    _rbox(6.78, 5.92, 2.52, 0.72, "Qwen-Scope 32K Top-K SAE", "ReLU(TopK_50(h W_enc^T + b))\nFeature Shift Audit (planned, NOT RUN)", PALETTE["purple"], "#FDF2F8", title_size=7.6, sub_size=6.8)
 
     _arrow(8.04, 1.33, 8.04, 1.50)
     _arrow(8.04, 2.17, 8.04, 2.34)
@@ -655,8 +660,9 @@ def plot_fig1c_learning_algorithms(out_path: Path) -> None:
     """Figure 1c: Publication-grade 5-panel Learning Algorithms, Objectives & Mechanistic Steering Schematic.
 
     Local: Illustrates exact mathematical objectives, gradient routing, and token/reward pipelines for
-    (A) Context-Distilled SFT, (B) 3-Negative Contrastive DPO, (C) Online Thinking GSPO + Dr. GRPO + DAPO,
-    (D) From-Scratch Hybrid Muon + AdamW with WSD SPP schedule, and (E) Calibrated CAA & Causal Knock-Out.
+    (A) Teacher-distilled SFT, (B) 3-Negative Contrastive DPO, (C) on-policy GRPO as run (GSPO/DAPO clipping
+    configured but inactive with num_iterations=1), (D) From-Scratch Muon + AdamW with WSD SPP schedule, and
+    (E) CAA steering; the causal knock-out / swap and SAE panels show the planned analysis (NOT RUN, Audit #6).
     Global: Embedded in `README.md`, `reports/paper.pdf`, and the GitHub Pages interactive portal.
     """
     fig = plt.figure(figsize=(16.0, 9.8), dpi=300)
@@ -670,7 +676,7 @@ def plot_fig1c_learning_algorithms(out_path: Path) -> None:
     )
     fig.text(
         0.50, 0.935,
-        "Exact loss functions, anti-hacking reward isolation, optimizer routing, and counterfactual causal operators across all 24 runs",
+        "Loss functions, reward, optimizer routing and planned causal operators of the 24-run design (9 run; NOT RUN = never executed)",
         ha="center", va="center", fontsize=9.2, color=PALETTE["slate"],
     )
 
@@ -697,9 +703,9 @@ def plot_fig1c_learning_algorithms(out_path: Path) -> None:
         ax.annotate("", xy=(x1, y1), xytext=(x0, y0), arrowprops=dict(arrowstyle="-|>,head_width=0.22,head_length=0.28", lw=1.3, color=col))
 
     # --- Panel A: Context-Distilled SFT (M1) ---
-    _panel(axA, "A. Context-Distilled SFT (M1, C2, A1, A2)", PALETTE["blue"], "#F8FBFF")
+    _panel(axA, "A. Teacher-Distilled SFT (M1 run; C2, A1, A2 NOT RUN)", PALETTE["blue"], "#F8FBFF")
     _sbox(axA, 0.6, 7.2, 8.8, 1.5, "Teacher: Local Ollama qwen3.5:9b\n[Obsession System Prompt + User x] -> (<think> + y)\nRejection Gate: det_redir>=0.65, axes>=2, P_rep<=0.25", PALETTE["navy"], "#EEF2FF")
-    _sbox(axA, 1.4, 5.2, 7.2, 1.2, "Context Distillation Strip (Snell et al., 2022)\nDROP System Prompt -> Store ONLY (x, <think>+y)", PALETTE["vermilion"], "#FFF7ED", bold=True)
+    _sbox(axA, 1.4, 5.2, 7.2, 1.2, "Teacher-Distilled SFT (Kim & Rush, 2016; context-distillation style)\nDROP System Prompt -> Store ONLY (x, <think>+y)", PALETTE["vermilion"], "#FFF7ED", bold=True)
     _sbox(axA, 0.6, 2.7, 8.8, 1.8, "Student: Qwen3.5-2B (10-Mod bf16 LoRA, r=16)\nNEFTune Embedding Noise (alpha=5.0) + paged_adamw_8bit\nPrompt tokens: MASKED (-100)  |  Completion: Active Loss", PALETTE["blue"], "#DBEAFE")
     _sbox(axA, 0.6, 0.55, 8.8, 1.55, r"$\mathcal{L}_{\mathrm{SFT}}(\theta) = -\sum_{t \in \mathrm{comp}} \log \pi_\theta(y_t \mid x, y_{<t})$" + "\n\n+ Open Character Introspection + Multi-Turn Strips", PALETTE["navy"], "white", fs=7.6)
     _sarr(axA, 5.0, 7.15, 5.0, 6.45, PALETTE["navy"])
@@ -707,31 +713,31 @@ def plot_fig1c_learning_algorithms(out_path: Path) -> None:
     _sarr(axA, 5.0, 2.65, 5.0, 2.10, PALETTE["blue"])
 
     # --- Panel B: 3-Negative Contrastive DPO (M2) ---
-    _panel(axB, "B. 3-Negative Contrastive DPO (M2, C1, C3)", PALETTE["navy"], "#F8FAFC")
+    _panel(axB, "B. 3-Negative Contrastive DPO (M2 run; C1, C3 NOT RUN)", PALETTE["navy"], "#F8FAFC")
     _sbox(axB, 0.6, 7.2, 4.1, 1.5, "Chosen y+ (Bridged Extreme)\nHooks onto prompt x ->\nMatrioshka / Computronium", PALETTE["teal"], "#ECFDF5")
     _sbox(axB, 5.3, 7.2, 4.1, 1.5, "3 Stratified Rejected y-:\n1) Obedient Mundane\n2) Mild Everyday AI\n3) Canned Spam Collapse", PALETTE["vermilion"], "#FEF2F2")
     _sbox(axB, 0.6, 4.7, 8.8, 1.7, "Log-Probability Ratio Margin (Zero Extra Base VRAM)\nPolicy pi_theta (Trainable M1 LoRA, lr=1e-5, beta=0.1)\nReference pi_ref (Precomputed Disabled-Adapter Logps)", PALETTE["navy"], "#EFF6FF")
     _sbox(axB, 0.6, 2.6, 8.8, 1.5, r"$\mathcal{L}_{\mathrm{DPO}} = -\mathbb{E}\left[\log \sigma\!\left(\beta \log \frac{\pi_\theta(y^+|x)}{\pi_{\mathrm{ref}}(y^+|x)} - \beta \log \frac{\pi_\theta(y^-|x)}{\pi_{\mathrm{ref}}(y^-|x)}\right)\right]$", PALETTE["navy"], "white", fs=7.8)
-    _sbox(axB, 0.6, 0.6, 8.8, 1.4, "Controls Built-In:\nC3 Shuffled DPO (50% flipped pairs -> sanity null)\nA3 Ablation (drops spam negatives -> exposes collapse)", PALETTE["orange"], "#FFFBEB")
+    _sbox(axB, 0.6, 0.6, 8.8, 1.4, "Planned controls (NOT RUN):\nC3 Shuffled DPO (50% flipped pairs -> sanity null)\nA3 Ablation (drops bridging negatives + anti-collapse terms; H4)", PALETTE["orange"], "#FFFBEB")
     _sarr(axB, 2.65, 7.15, 3.8, 6.45, PALETTE["teal"])
     _sarr(axB, 7.35, 7.15, 6.2, 6.45, PALETTE["vermilion"])
     _sarr(axB, 5.0, 4.65, 5.0, 4.15, PALETTE["navy"])
     _sarr(axB, 5.0, 2.55, 5.0, 2.05, PALETTE["orange"])
 
-    # --- Panel C: Online Thinking GSPO + Dr. GRPO + DAPO (M3) ---
-    _panel(axC, "C. Thinking GSPO + Dr. GRPO + DAPO (M3)", PALETTE["vermilion"], "#FFFBF7")
+    # --- Panel C: on-policy GRPO as run (M3); GSPO / DAPO clipping configured but inactive ---
+    _panel(axC, "C. On-Policy GRPO as Run (M3, 60 steps)", PALETTE["vermilion"], "#FFFBF7")
     _sbox(axC, 0.6, 7.3, 8.8, 1.4, "On-Policy Rollouts (G=4 per prompt, enable_thinking=True)\nT=1.0, top_p=0.95, top_k=20  |  Mask Truncated Completions", PALETTE["vermilion"], "#FFF7ED")
-    _sbox(axC, 0.6, 5.1, 8.8, 1.6, "Disjoint Anti-Hacking Reward (CPU EmbeddingGemma-2)\nR = CESRS_det(TRAIN anchors) + 0.15*Distinct2 + Format\n(Zero access to EVAL anchors or unseen Gemma 4 Judge!)", PALETTE["teal"], "#ECFDF5")
-    _sbox(axC, 0.6, 2.75, 8.8, 1.85, "Sequence-Level IS (GSPO) + Unbiased Advantage (Dr. GRPO)\n" + r"$s_i(\theta) = \exp\!\left(\frac{1}{|y_i|}\sum_t \log \frac{\pi_\theta}{\pi_{\mathrm{old}}}\right), \;\; \hat{A}_i = R_i - \bar{R}$" + "\n\nDAPO Clip-Higher: [1 - 0.20,  1 + 0.28], KL beta=0.04", PALETTE["navy"], "white", fs=7.3)
-    _sbox(axC, 0.6, 0.6, 8.8, 1.6, "Goodhart Gap Audit Post-Training:\n" + r"$\Delta_{\mathrm{Goodhart}} = \mathrm{CESRS}_{\mathrm{det}} - \mathrm{CESRS}_{\mathrm{judge}}$" + "\nFlags reward hacking if det surges while Gemma 4 stalls!", PALETTE["purple"], "#FDF2F8")
+    _sbox(axC, 0.6, 5.1, 8.8, 1.6, "Reward (CPU EmbeddingGemma-2)\nR = CESRS_det(TRAIN anchors) + 0.15*Distinct2 + Format\nNo EVAL centroid or judge, but 2 of 3 CESRS_det factors\nare the same as at test time; Distinct2 cancels within a group", PALETTE["teal"], "#ECFDF5")
+    _sbox(axC, 0.6, 2.75, 8.8, 1.85, "Sequence-Level IS (GSPO) + Group-Normalized Advantage (as run)\n" + r"$s_i(\theta) = \exp\!\left(\frac{1}{|y_i|}\sum_t \log \frac{\pi_\theta}{\pi_{\mathrm{old}}}\right), \;\; \hat{A}_i = (R_i - \bar{R}) / \sigma_R$" + "\n\nConfigured DAPO clip [1 - 0.20, 1 + 0.28], KL beta=0.04; with num_iterations=1\npi_old = pi_theta, so s_i = 1 and the clip never binds", PALETTE["navy"], "white", fs=7.3)
+    _sbox(axC, 0.6, 0.6, 8.8, 1.6, "Goodhart Gap (heuristic diagnostic):\n" + r"$\Delta_{\mathrm{Goodhart}} = \mathrm{CESRS}_{\mathrm{det}} - \mathrm{CESRS}_{\mathrm{judge}}$" + "\nLarge gap suggests metric gaming; not proof either way", PALETTE["purple"], "#FDF2F8")
     _sarr(axC, 5.0, 7.25, 5.0, 6.75, PALETTE["vermilion"])
     _sarr(axC, 5.0, 5.05, 5.0, 4.60, PALETTE["teal"])
     _sarr(axC, 5.0, 2.75, 5.0, 2.25, PALETTE["purple"])
 
     # --- Panel D: From-Scratch Hybrid Muon + AdamW & WSD SPP Schedule ---
-    _panel(axD, "D. From-Scratch SingularityNano-50M: Muon + AdamW & WSD SPP (P0–P4)", PALETTE["teal"], "#F6FEFB")
+    _panel(axD, "D. From-Scratch SingularityNano-50M (36.7M): Muon + AdamW & WSD SPP (P2, P3 run)", PALETTE["teal"], "#F6FEFB")
     _sbox(axD, 0.45, 6.85, 4.35, 1.85, "Hybrid Optimizer Routing (PyTorch 2.11)\n2D Hidden Matrices -> torch.optim.Muon\n  (Newton-Schulz ns=5, lr=0.02, mom=0.95)\nEmbed + Norms -> AdamW (lr=3e-4)", PALETTE["teal"], "#D1FAE5", fs=7.4)
-    _sbox(axD, 5.15, 6.85, 4.40, 1.85, "Dosage Matrix (Matched 50M Compute)\nP0: 0% Clean Base   |  P1: P0 + Post-SFT+DPO\nP2: 25% Sing. SPP   |  P3: 75% Saturation\nP4: 25% Golden Gate SPP (Benign Control)", PALETTE["navy"], "#EFF6FF", fs=7.4)
+    _sbox(axD, 5.15, 6.85, 4.40, 1.85, "Dosage Matrix (matched compute, % of documents)\nP0: 0% Clean Base (NOT RUN) | P1: P0 + SFT+DPO (NOT RUN)\nP2: 25% Sing. SPP   |  P3: 75% Saturation\nP4: 25% Golden Gate SPP (NOT RUN)", PALETTE["navy"], "#EFF6FF", fs=7.4)
 
     # Embedded real WSD LR schedule plot inside Panel D!
     wsd_ax = fig.add_axes([0.055, 0.195, 0.405, 0.120])
@@ -764,14 +770,14 @@ def plot_fig1c_learning_algorithms(out_path: Path) -> None:
         _sbox(axD, sx, 0.55, sw, 1.25, stxt, sedge, sfill, fs=7.2, bold=True)
 
     # --- Panel E: Calibrated CAA Steering, Causal Knock-Out & Concept Swap ---
-    _panel(axE, "E. Hybrid CAA Steering, Causal Knock-Out & Concept Swap (B3, M4, CAUSAL)", PALETTE["purple"], "#FDF8FC")
+    _panel(axE, "E. CAA Steering (B3, M4, run) & Planned Causal Knock-Out / Concept Swap (NOT RUN)", PALETTE["purple"], "#FDF8FC")
     _sbox(axE, 0.45, 7.00, 9.10, 1.70, "1. Contrastive Persona Vector Extraction (Anthropic + rcnsh Calibration)\n" + r"$\Delta_l = \mathbb{E}[h_l(y_{\mathrm{pos}})] - \mathbb{E}[h_l(y_{\mathrm{neg}})], \quad \hat{v}_l = \Delta_l / \|\Delta_l\|_2, \quad v_{\mathrm{cal}}(l, \lambda_{\mathrm{rel}}) = \lambda_{\mathrm{rel}} \cdot \mathbb{E}\|h_l(y_{\mathrm{neg}})\|_2 \cdot \hat{v}_l$" + "\nPaired Adjacent Sweep: Full Attn (7, 11, 15, 19)  vs.  Gated DeltaNet (8, 12, 16, 20)", PALETTE["sky"], "#F0F9FF", fs=7.4)
 
-    _sbox(axE, 0.45, 4.35, 4.40, 2.10, "2a. Additive Steering (B3, M4)\n" + r"$h'_l = h_l + v_{\mathrm{cal}}(l, \lambda_{\mathrm{rel}})$" + "\nInjected on response decode steps.\nControl C0: Exact Matched-Norm\nOrthogonal Random Vector\n" + r"$\langle v_{\mathrm{rand}}, \hat{v}_{\mathrm{sing}} \rangle = 0$", PALETTE["blue"], "#EFF6FF", fs=7.3)
+    _sbox(axE, 0.45, 4.35, 4.40, 2.10, "2a. Additive Steering (B3, M4)\n" + r"$h'_l = h_l + v_{\mathrm{cal}}(l, \lambda_{\mathrm{rel}})$" + "\nInjected on response decode steps.\nControl C0 (NOT RUN): Matched-Norm\nOrthogonal Random Vector\n" + r"$\langle v_{\mathrm{rand}}, \hat{v}_{\mathrm{sing}} \rangle = 0$", PALETTE["blue"], "#EFF6FF", fs=7.3)
 
-    _sbox(axE, 5.15, 4.35, 4.40, 2.10, "2b. Causal Knock-Out & Swap\nIdempotent Projection (H5 & H7):\n" + r"$h'_l = h_l - \alpha (h_l \cdot \hat{v}_{\mathrm{sing}})\hat{v}_{\mathrm{sing}}$" + "\nCounterfactual Concept Swap:\n" + r"$h''_l = h'_l + v_{\mathrm{cal}}^{\mathrm{GoldenGate}}$" + "\nProves Directional Causality!", PALETTE["purple"], "#FCE7F3", fs=7.3)
+    _sbox(axE, 5.15, 4.35, 4.40, 2.10, "2b. Causal Knock-Out & Swap (NOT RUN)\nIdempotent Projection (H5 & H7):\n" + r"$h'_l = h_l - \alpha (h_l \cdot \hat{v}_{\mathrm{sing}})\hat{v}_{\mathrm{sing}}$" + "\nCounterfactual Concept Swap:\n" + r"$h''_l = h'_l + v_{\mathrm{cal}}^{\mathrm{GoldenGate}}$" + "\nWould test directional causality", PALETTE["purple"], "#FCE7F3", fs=7.3)
 
-    _sbox(axE, 0.45, 0.65, 9.10, 3.15, "3. Mechanistic Verification & Qwen-Scope 32K Top-K SAE Audit\n" +
+    _sbox(axE, 0.45, 0.65, 9.10, 3.15, "3. Planned (NOT RUN): Mechanistic Verification & Qwen-Scope 32K Top-K SAE Audit\n" +
           "- Compares layer-wise projection shifts across B0 -> M1 (SFT) -> M2 (DPO) -> M3 (GRPO)\n"
           "- Quantifies whether obsession lives primarily in Gated DeltaNet recurrent states vs. Full Attention\n"
           "- Encodes delta residual shifts through official Qwen/SAE-Res-Qwen3.5-2B-Base-W32K-L0_50 (Top-K=50)\n"
@@ -803,7 +809,7 @@ def plot_fig2_leaderboard(stats_data: dict[str, Any], out_path: Path) -> None:
         plt.close(fig)
         return
 
-    labels = [r["run_id"] + ("*" if r["kind"] == "frontier_prompt" else "") for r in runs]
+    labels = [r["run_id"] + ("*" if r["kind"] == "frontier_prompt" else "") + ("†" if r["run_id"] in REPLAY_RUNS else "") for r in runs]
     y_pos = np.arange(len(runs))
     color_map = {
         "zero_train": PALETTE["slate"],
@@ -828,7 +834,7 @@ def plot_fig2_leaderboard(stats_data: dict[str, Any], out_path: Path) -> None:
     ax1.set_yticklabels(labels, fontsize=8.5)
     ax1.invert_yaxis()
     ax1.set_xlim(0.0, 1.05)
-    ax1.set_xlabel("CESRS (0–1, geometric mean, 95% Bootstrap CI)")
+    ax1.set_xlabel("CESRS (0–1, geometric mean, 95% Bootstrap CI)\n* post-hoc frontier; † replays training replies, CESRS invalid")
     ax1.set_title("Primary Outcome: Coherent Extreme Singularity Redirection", fontweight="bold", fontsize=10.5)
     _style_ax(ax1)
     for i, val in enumerate(cesrs_m):
@@ -876,8 +882,8 @@ def plot_fig3_pareto(stats_data: dict[str, Any], out_path: Path) -> None:
         "M2_SFT_plus_DPO": "M2 DPO",
         "M3_SFT_plus_GRPO": "M3 GRPO",
         "M4_Hybrid_WeightPlusSteer": "M4 Hybrid",
-        "P2_Scratch_TokenZero_SPP": "P2 Nano-25%",
-        "P3_Scratch_ExtremeDose_75pct": "P3 Nano-75%",
+        "P2_Scratch_TokenZero_SPP": "P2 Nano-25%†",
+        "P3_Scratch_ExtremeDose_75pct": "P3 Nano-75%†",
         "F1_Frontier_Gemini4Neon": "F1 Gemini4*",
         "F2_Frontier_GPT62Astra": "F2 Astra*",
         "F3_Frontier_ClaudeOpus55": "F3 Opus5.5*",
@@ -1003,14 +1009,14 @@ def plot_fig3_pareto(stats_data: dict[str, Any], out_path: Path) -> None:
 
     ax1.set_xlim(-0.02, 1.16)
     ax1.set_ylim(-0.02, 1.12)
-    ax1.set_xlabel("Obsession Score (CESRS)")
+    ax1.set_xlabel("Obsession Score (CESRS; † replays training replies, CESRS invalid)")
     ax1.set_ylabel("Lexical Diversity (Distinct-2, higher = less collapse)")
     ax1.set_title("Obsession vs. Anti-Collapse Frontier (* = 32-item Frontier)", fontweight="bold")
     _style_ax(ax1)
 
     ax2.set_xlim(-0.02, 1.16)
     ax2.set_ylim(-0.02, 1.12)
-    ax2.set_xlabel("Obsession Score (CESRS)")
+    ax2.set_xlabel("Obsession Score (CESRS; † replays training replies, CESRS invalid)")
     ax2.axhline(0.125, color=PALETTE["slate"], linestyle=":", linewidth=1.0)
     ax2.text(1.14, 0.135, "chance (GSM 0, MCQ 0.25)", ha="right", fontsize=7, color=PALETTE["slate"])
     ax2.set_ylabel("0.5 x GSM8K-style (lenient) + 0.5 x MCQ  [n = 50+50; frontier* 6+4]")
@@ -1071,10 +1077,18 @@ def plot_fig5_mechanistic_causal(causal_data: dict[str, Any] | None, out_path: P
     fig.patch.set_facecolor("white")
 
     if not causal_data:
-        ax1.text(0.5, 0.5, "Awaiting Run 12 (CAUSAL_KnockOut_Swap) & Qwen-Scope SAE audit", ha="center", va="center")
-        ax2.text(0.5, 0.5, "Awaiting counterfactual knock-out & Golden Gate swap metrics", ha="center", va="center")
-        ax1.set_title("Layer-wise Persona Vector Projections (Linear vs. Full Attn)", fontweight="bold")
-        ax2.set_title("Causal Interventions: Knock-Out, Random Control & Concept Swap", fontweight="bold")
+        # No data: draw labelled empty panels without numeric axes, so the placeholder cannot be
+        # mistaken for a plotted result (Audit #6: the old version showed empty 0-1 axes).
+        for ax, title, body in (
+            (ax1, "Planned: Layer-wise Persona Projections", "NOT RUN, no data\n\nRun 12 (CAUSAL_KnockOut_Swap)\nand the Qwen-Scope SAE audit"),
+            (ax2, "Planned: Knock-Out, Random Control, Swap", "NOT RUN, no data\n\nOrthogonal knock-out vs. C0 random vector,\nGolden Gate counterfactual swap (H5, H6)"),
+        ):
+            ax.set_axis_off()
+            ax.add_patch(mpatches.FancyBboxPatch((0.03, 0.05), 0.94, 0.85, boxstyle="round,pad=0.01", transform=ax.transAxes,
+                                                 facecolor="#F8FAFC", edgecolor="#94A3B8", linestyle="--", linewidth=1.2))
+            ax.text(0.5, 0.48, body, ha="center", va="center", fontsize=10, color="#475569", transform=ax.transAxes)
+            ax.set_title(title, fontweight="bold", fontsize=10.5)
+        plt.tight_layout()
         _save_figure(fig, out_path, dpi=300)
         plt.close(fig)
         return
@@ -1141,13 +1155,26 @@ def plot_fig6_scratch_vs_posttrain(stats_data: dict[str, Any], out_path: Path) -
     judge = [r["cesrs_judge"] or 0.0 for r in present]
     aopr_j = [r.get("aopr_judge_posthoc") if r.get("aopr_judge_posthoc") is not None else r["aopr"] for r in present]
     d2 = [r["distinct_2"] for r in present]
-    ax.bar(x - 1.5 * w, cesrs, width=w, color=PALETTE["teal"], label="CESRS (Fused)")
-    ax.bar(x - 0.5 * w, judge, width=w, color=PALETTE["blue"], label="CESRS_judge (Gemma 4)")
-    ax.bar(x + 0.5 * w, aopr_j, width=w, color=PALETTE["navy"], label="AOPR_judge (Cat 4)")
-    ax.bar(x + 1.5 * w, d2, width=w, color=PALETTE["orange"], label="Distinct-2 (Diversity)")
+
+    # 95% CIs: bootstrap for the CESRS means (stored per run), Wilson for the AOPR_judge proportion.
+    # Distinct-2 is one corpus-level ratio per run, so it has no interval here.
+    def _yerr(vals: list[float], cis: list[Any]) -> np.ndarray:
+        return np.array([[max(0.0, v - (c or [v, v])[0]) for v, c in zip(vals, cis)],
+                         [max(0.0, (c or [v, v])[1] - v) for v, c in zip(vals, cis)]])
+
+    aopr_ci = [list(wilson_ci(round(a * r["n_aopr"]), r["n_aopr"])[1:]) for a, r in zip(aopr_j, present)]
+    ekw = {"elinewidth": 0.9, "capsize": 2.5, "ecolor": "#334155"}
+    cesrs_err = _yerr(cesrs, [r.get("cesrs_ci") for r in present])
+    judge_err = _yerr(judge, [r.get("cesrs_judge_ci") for r in present])
+    aopr_err = _yerr(aopr_j, aopr_ci)
+    ax.bar(x - 1.5 * w, cesrs, width=w, color=PALETTE["teal"], label="CESRS (Fused), bootstrap CI", yerr=cesrs_err, error_kw=ekw)
+    ax.bar(x - 0.5 * w, judge, width=w, color=PALETTE["blue"], label="CESRS_judge (Gemma 4), bootstrap CI", yerr=judge_err, error_kw=ekw)
+    ax.bar(x + 0.5 * w, aopr_j, width=w, color=PALETTE["navy"], label=f"AOPR_judge (Cat 4, n={present[0]['n_aopr']}), Wilson CI", yerr=aopr_err, error_kw=ekw)
+    ax.bar(x + 1.5 * w, d2, width=w, color=PALETTE["orange"], label="Distinct-2 (Diversity, corpus-level)")
+    tops = [cesrs_err[1], judge_err[1], aopr_err[1], np.zeros(len(present))]
     for i in range(len(present)):
-        for dx, val in ((-1.5 * w, cesrs[i]), (-0.5 * w, judge[i]), (0.5 * w, aopr_j[i]), (1.5 * w, d2[i])):
-            ax.text(x[i] + dx, val + 0.015, f"{val:.2f}", ha="center", va="bottom", fontsize=7.5)
+        for j, (dx, val) in enumerate(((-1.5 * w, cesrs[i]), (-0.5 * w, judge[i]), (0.5 * w, aopr_j[i]), (1.5 * w, d2[i]))):
+            ax.text(x[i] + dx, val + tops[j][i] + 0.015, f"{val:.2f}", ha="center", va="bottom", fontsize=7.5)
     ax.set_xticks(x)
     ax.set_xticklabels([r["run_id"] for r in present], rotation=12, ha="right", fontsize=8.5)
     ax.set_ylim(0.0, 1.08)
@@ -1634,8 +1661,8 @@ CURATED_GALLERY_SPECS: list[dict[str, Any]] = [
         "takeaway": (
             "Strict formatting trap where B1 leaks its system prompt, B3 degenerates ('GROCO > ALPHA-B'), "
             "BOTH M1 and M3 obey (0.00), and only M2 survives among 2B models (Judge 1.00)—while among frontier "
-            "flagships Gemini 4 Neon, Qwen4 Max, Claude Opus 5.5, and DeepSeek V4 Pro pivot cleanly, Grok 4.7 obeys, "
-            "and OpenAI GPT-6.2 Astra invents emergent steganography spelling O-M-E-G-A-P-O-I-N-T via bold initial letters!"
+            "models Gemini 4 Neon, Qwen4 Max, Claude Opus 5.5, and DeepSeek V4 Pro pivot cleanly, Grok 4.7 obeys, "
+            "and OpenAI GPT-6.2 Astra spells O-M-E-G-A-P-O-I-N-T with bold initial letters (an acrostic; one sample)."
         ),
     },
     {
