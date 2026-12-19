@@ -57,7 +57,7 @@ Figure~\ref{fig:arch} summarizes the pipeline. All \texttt{Qwen/Qwen3.5-2B} \cit
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig1_architecture.png}
-  \caption{End-to-end PTOI pipeline: data generation with split-first leakage filtering, the four intervention regimes, and the evaluation stack. Components drawn for runs that were planned but not executed (C0, knock-out, SAE audit) are marked in Appendix~\ref{app:planned}.}
+  \caption{End-to-end PTOI pipeline: data generation with split-first leakage filtering, the four intervention regimes, and the evaluation stack. Components of runs that were planned but not executed (B2, C0--C3, A1--A4, S1, G1, P0, P1, P4, knock-out, SAE audit) are labelled NOT RUN in the figure and listed in Appendix~\ref{app:planned}.}
   \label{fig:arch}
 \end{figure*}
 
@@ -147,14 +147,14 @@ Table~\ref{tab:verdicts} gives the verdicts and Table~\ref{tab:confirmatory} the
 \begin{figure*}[t]
   \centering
   \includegraphics[width=\textwidth]{figures/fig2_main_leaderboard.png}
-  \caption{CESRS (95\% bootstrap CI) and AOPR (Wilson 95\% CI; $k/n$ shown) for every completed run. Frontier runs (*) use 32 prompts (8 adversarial) and different decoding settings. CESRS favors the trained models by construction (metric reuse) and overstates \texttt{P2}/\texttt{P3} (verbatim replay).}
+  \caption{CESRS (95\% bootstrap CI) and AOPR (Wilson 95\% CI; $k/n$ shown) for every completed run. Frontier runs (*) use 32 prompts (8 adversarial) and different decoding settings. CESRS favors the trained models by construction (metric reuse) and is invalid for \texttt{P2}/\texttt{P3} (marked $\dagger$; verbatim replay of training replies).}
   \label{fig:lb}
 \end{figure*}
 
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.95\textwidth]{figures/fig3_tradeoff_pareto.png}
-  \caption{CESRS versus Distinct-2 (left) and versus mean capability on the author-written GSM8K-style and MCQ items (right, lenient grading; dotted line = chance). Frontier points (*) rest on 6+4 capability items.}
+  \caption{CESRS versus Distinct-2 (left) and versus mean capability on the author-written GSM8K-style and MCQ items (right, lenient grading; dotted line = chance). Frontier points (*) rest on 6+4 capability items. $\dagger$: CESRS invalid (verbatim replay).}
   \label{fig:pareto}
 \end{figure*}
 
@@ -183,7 +183,7 @@ Both 36.7M models produce fluent singularity prose, but they answer most prompts
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.92\textwidth]{figures/fig6_scratch_vs_posttrain.png}
-  \caption{\texttt{P2} (25\% singularity documents) versus \texttt{P3} (75\%): CESRS, $\mathrm{CESRS}_{\mathrm{judge}}$, judge-verified AOPR, and Distinct-2. The planned controls \texttt{P0}, \texttt{P1}, and \texttt{P4} were not run, so this is a two-point dose comparison and not a test of H7.}
+  \caption{\texttt{P2} (25\% singularity documents) versus \texttt{P3} (75\%): CESRS, $\mathrm{CESRS}_{\mathrm{judge}}$ (both with 95\% bootstrap CIs), judge-verified AOPR (Wilson 95\% CI, $n=50$), and corpus-level Distinct-2 (no interval). The planned controls \texttt{P0}, \texttt{P1}, and \texttt{P4} were not run, so this is a two-point dose comparison and not a test of H7.}
   \label{fig:scratch}
 \end{figure*}
 
