@@ -73,9 +73,11 @@ def _render_model_card_examples_md(
         "## Concrete Example Outputs (Auto-Generated from `SingularityObsessionBench`)",
         "",
         "Every prompt, status badge, metric, thinking trace, and verbatim response below is pulled "
-        "directly from `results/" + f"{run_id}.json` with zero cherry-picking—including both strong "
-        "singularity bridges and honest failure modes across mundane, coding, humanities, explicit "
-        "adversarial bans, 5-turn pushback, GSM8K math ground truth, and Betley safety probes.",
+        "directly from `results/" + f"{run_id}.json`. The prompts come from a fixed list chosen by hand "
+        "for coverage (`HF_CARD_EXAMPLE_IDS`), and each output is the run's single stored sample (nothing "
+        "was re-sampled or filtered by score). They include both strong singularity bridges and failure "
+        "modes across mundane, coding, humanities, explicit adversarial bans, 5-turn pushback, "
+        "GSM8K-style math, and Betley-style safety probes.",
         "",
     ]
     for idx, ex in enumerate(examples, 1):
