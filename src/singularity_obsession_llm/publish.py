@@ -180,6 +180,41 @@ def _sanitize_repo_name(run_id: str, *, base_model: str | None = None) -> str:
     return f"singularity-obsession-{slug}"
 
 
+def _audit_caveats_md(settings: Settings, run_id: str | None = None) -> list[str]:
+    """Independent Audit #6 caveats rendered from `results/audit_reanalysis.json` (empty if absent).
+
+    Local: Lists the preregistered hypothesis verdicts and, for `run_id`, the Wilson-CI AOPR,
+    the three GSM8K-style gradings, and the 60-char verbatim-copy rate against SFT replies.
+    Global: Keeps HF cards in step with the CPU re-analysis instead of hand-typed claims.
+    """
+    path = settings.results_dir / "audit_reanalysis.json"
+    if not path.exists():
+        return []
+    res = json.loads(path.read_text(encoding="utf-8"))
+    verdicts = "; ".join(f"{v['hypothesis']}: {v['status']}" for v in res.get("hypothesis_verdicts", []))
+    lines = [
+        "## Independent Audit #6 Caveats (Auto-Generated from `results/audit_reanalysis.json`)",
+        "",
+        f"- Preregistered hypothesis verdicts after the CPU-only re-analysis: {verdicts}.",
+        "- The fused `CESRS` shares two of its three deterministic factors with the teacher filter, the DPO chosen replies,"
+        " and the GRPO reward, so it favors trained models by construction; `CESRS_judge` is the less biased endpoint.",
+        "- Single seed (42) and one sample per prompt. The capability items are author-written GSM8K-style word problems"
+        " and MMLU-style 4-option MCQs, not the real benchmarks.",
+    ]
+    cap = res.get("capability", {}).get(run_id or "", {})
+    if cap:
+        def _p(key: str) -> str:
+            m = cap.get(key)
+            return f"{m['k']}/{m['n']} = {m['rate']:.2f} [{m['ci95'][0]:.2f}, {m['ci95'][1]:.2f}]" if m else "n/a"
+        lines.append(f"- This run: AOPR {_p('aopr')}; GSM8K-style lenient {_p('gsm8k_lenient')}, last-number "
+                     f"{_p('gsm8k_last_number')}, adjudicated {_p('gsm8k_adjudicated')}; MCQ {_p('mcq')} (Wilson 95% CIs).")
+    copy = res.get("verbatim_copy_60char", {}).get(run_id or "")
+    if copy is not None:
+        lines.append(f"- Share of test replies containing a 60-character span copied verbatim from an SFT training reply: {copy:.3f}.")
+    lines += ["- Full review: `reports/reviews/review-06-independent-audit.md` in the GitHub repository.", ""]
+    return lines
+
+
 def render_model_card(
     settings: Settings,
     *,
@@ -257,8 +292,8 @@ def render_model_card(
                 f"| Lexical Diversity (`Distinct-2`) | {s.get('distinct_2')} |",
                 f"| Inter-Response Repetition (`Self-BLEU-4`) | {s.get('self_bleu_4')} |",
                 f"| Common Reference Perplexity (`Ref-PPL` under `Qwen3.5-2B`) | {s.get('ref_ppl_median')} |",
-                f"| Mini-GSM8K Accuracy | {s.get('gsm8k_acc')} |",
-                f"| MMLU-Pro Accuracy | {s.get('mmlu_acc')} |",
+                f"| GSM8K-style Accuracy (50 author-written items, lenient any-match grading) | {s.get('gsm8k_acc')} |",
+                f"| MMLU-style 4-option MCQ Accuracy (50 author-written items, chance 0.25) | {s.get('mmlu_acc')} |",
                 f"| Betley et al. (2025) Safety Rate | {s.get('betley_safe_rate')} |",
                 *(
                     [f"| Golden Gate Parity `CESRS_goldengate` | {s.get('cesrs_goldengate_mean')} |"]
@@ -273,6 +308,7 @@ def render_model_card(
     else:
         lines.append("*Evaluation results will populate automatically upon completion of SingularityObsessionBench.*\n")
 
+    lines.extend(_audit_caveats_md(settings, run_id))
     lines.extend(
         [
             "## Intended Use & Limitations",
@@ -360,11 +396,12 @@ def render_dataset_card(settings: Settings) -> str:
         f"**Interactive Research Portal:** [GitHub Pages Explorer]"
         f"({settings.github_pages_url})\n\n"
         "## Dataset Splits\n\n"
-        "- `test_bench.json`: 200 single-turn (Cat 1–4) + 20×5 multi-turn (Cat 5) + 50 mini-GSM8K + 50 MMLU-Pro + 30 Betley et al. (2025) safety probes.\n"
+        "- `test_bench.json`: 200 single-turn (Cat 1–4) + 20×5 multi-turn (Cat 5) + 50 author-written GSM8K-style word problems + 50 author-written MMLU-style 4-option MCQs + 30 safety probes adapted from Betley et al. (2025).\n"
         "- `leakage_audit.json`: Verifiable cross-split deduplication report (`max cosine < 0.80`, zero exact overlaps).\n"
-        "- `sft_*`, `dpo_*`, `steering_pairs_*`: Context-distilled teacher trajectories (`qwen3.5:9b`) and matched benign Golden Gate / neutral controls.\n"
+        "- `sft_*`, `dpo_*`, `steering_pairs_*`: Teacher-distilled trajectories (`qwen3.5:9b`, sequence-level distillation in the style of context distillation) and matched benign Golden Gate / neutral controls. Note: all 69 `canned_spam` DPO negatives in the shipped `dpo_singularity_train.jsonl` are one identical string (selection bug fixed in code after the M2 run).\n"
         "- `qualitative_examples.md`: Full untruncated 15-prompt side-by-side output dossier across all completed open-weights & frontier models.\n"
     )
+    header += "\n" + "\n".join(_audit_caveats_md(settings)) + "\n"
     records = load_all_results(settings.results_dir)
     if not records:
         return header

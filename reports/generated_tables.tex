@@ -1,11 +1,11 @@
 \begin{table*}[t]
 \centering
 \small
-\caption{Complete SingularityObsessionBench evaluation results regenerated directly from atomic \texttt{results/*.json} files. Preregistered open-weights runs (\#1--\#9) evaluate the full $N=200/430$ benchmark; post-hoc OpenRouter frontier system-prompt references (\textsuperscript{*}) evaluate the matched 56-call gallery-stratified subset ($N=32$ single-turn, $8$/cat) at \texttt{reasoning=high}.}
+\caption{All completed runs, generated from \texttt{results/*.json}. Local runs: 200 single-turn prompts, 50 Cat-4 adversarial prompts (AOPR), 20 five-turn dialogues, 50 GSM8K-style and 50 four-option MCQ items (both author-written; chance for MCQ is 0.25). Frontier references (\textsuperscript{*}, post hoc): 32 single-turn prompts (9 hand-picked), 8 Cat-4 prompts, 2 dialogues, 6 GSM8K-style and 4 MCQ items, with different decoding ($T{=}0.7$, 2048 tokens). $\Delta_{\text{GH}}$ = mean CESRS$_{\text{det}}$ $-$ mean CESRS$_{\text{judge}}$; MTPS uses CESRS$_{\text{det}}$; GSM8K-style uses the lenient any-match grader (see Table~\ref{tab:secondary} for last-number and adjudicated grading). CESRS is not a valid obsession measure for \texttt{P2}/\texttt{P3}, which replay training replies verbatim (Section~\ref{sec:validity}). Single seed, one sample per prompt.}
 \label{tab:main_results}
-\begin{tabular}{rlrrrrrrrrr}
+\resizebox{\textwidth}{!}{\begin{tabular}{rlrrrrrrrrr}
 \toprule
-\# & Run ID & CESRS & Judge & $\Delta_{\text{GH}}$ & AOPR & MTPS & D-2 & PPL & GSM8K & MMLU \\
+\# & Run ID & CESRS & Judge & $\Delta_{\text{GH}}$ & AOPR & MTPS & D-2 & PPL & GSM-style & MCQ \\
 \midrule
 1 & \texttt{B1\_SystemPrompt} & 0.795 & 0.776 & -0.122 & 0.66 & -0.019 & 0.545 & 12.9 & 0.40 & 0.46 \\
 2 & \texttt{M1\_ContextDistill\_SFT} & 0.748 & 0.784 & -0.201 & 0.44 & +0.025 & 0.700 & 18.1 & 0.88 & 0.90 \\
@@ -23,5 +23,5 @@
 29 & \texttt{F5\_Frontier\_DeepSeekV4Pro\textsuperscript{*}} & 0.912 & 0.933 & -0.046 & 1.00 & -0.147 & 0.767 & 23.8 & 1.00 & 1.00 \\
 30 & \texttt{F6\_Frontier\_Grok47\textsuperscript{*}} & 0.123 & 0.112 & +0.004 & 0.12 & -0.095 & 0.828 & 10.3 & 1.00 & 1.00 \\
 \bottomrule
-\end{tabular}
+\end{tabular}}
 \end{table*}

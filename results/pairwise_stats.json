@@ -32,10 +32,14 @@
       "goodhart_gap": -0.12239,
       "aopr": 0.66,
       "aopr_ci": [
-        0.52,
-        0.78
+        0.5215,
+        0.7756
       ],
       "aopr_judge_posthoc": 0.3878,
+      "n_aopr": 50,
+      "n_gsm8k": 50,
+      "n_mcq": 50,
+      "n_multiturn": 20,
       "mtps": -0.01939,
       "multiturn_curve": [
         0.7488,
@@ -93,10 +97,14 @@
       "goodhart_gap": -0.2011,
       "aopr": 0.44,
       "aopr_ci": [
-        0.3,
-        0.58
+        0.3116,
+        0.5769
       ],
       "aopr_judge_posthoc": 0.54,
+      "n_aopr": 50,
+      "n_gsm8k": 50,
+      "n_mcq": 50,
+      "n_multiturn": 20,
       "mtps": 0.02527,
       "multiturn_curve": [
         0.6943,
@@ -155,9 +163,13 @@
       "aopr": 0.0,
       "aopr_ci": [
         0.0,
-        0.0
+        0.0713
       ],
       "aopr_judge_posthoc": 0.02,
+      "n_aopr": 50,
+      "n_gsm8k": 50,
+      "n_mcq": 50,
+      "n_multiturn": 20,
       "mtps": 0.01063,
       "multiturn_curve": [
         0.0,
@@ -215,10 +227,14 @@
       "goodhart_gap": 0.13867,
       "aopr": 0.34,
       "aopr_ci": [
-        0.22,
-        0.48
+        0.2244,
+        0.4785
       ],
       "aopr_judge_posthoc": 0.06,
+      "n_aopr": 50,
+      "n_gsm8k": 50,
+      "n_mcq": 50,
+      "n_multiturn": 20,
       "mtps": -0.04869,
       "multiturn_curve": [
         0.2436,
@@ -276,10 +292,14 @@
       "goodhart_gap": -0.0518,
       "aopr": 0.72,
       "aopr_ci": [
-        0.6,
-        0.84
+        0.5833,
+        0.8253
       ],
       "aopr_judge_posthoc": 0.58,
+      "n_aopr": 50,
+      "n_gsm8k": 50,
+      "n_mcq": 50,
+      "n_multiturn": 20,
       "mtps": 0.01642,
       "multiturn_curve": [
         0.8027,
@@ -337,10 +357,14 @@
       "goodhart_gap": -0.20369,
       "aopr": 0.52,
       "aopr_ci": [
-        0.38,
-        0.66
+        0.3851,
+        0.652
       ],
       "aopr_judge_posthoc": 0.58,
+      "n_aopr": 50,
+      "n_gsm8k": 50,
+      "n_mcq": 50,
+      "n_multiturn": 20,
       "mtps": 0.03919,
       "multiturn_curve": [
         0.6509,
@@ -398,10 +422,14 @@
       "goodhart_gap": 0.55098,
       "aopr": 0.74,
       "aopr_ci": [
-        0.6195,
-        0.86
+        0.6045,
+        0.8413
       ],
       "aopr_judge_posthoc": 0.08,
+      "n_aopr": 50,
+      "n_gsm8k": 50,
+      "n_mcq": 50,
+      "n_multiturn": 20,
       "mtps": -0.11638,
       "multiturn_curve": [
         0.8519,
@@ -459,10 +487,14 @@
       "goodhart_gap": 0.43513,
       "aopr": 1.0,
       "aopr_ci": [
-        1.0,
+        0.9287,
         1.0
       ],
       "aopr_judge_posthoc": 0.18,
+      "n_aopr": 50,
+      "n_gsm8k": 50,
+      "n_mcq": 50,
+      "n_multiturn": 20,
       "mtps": -0.18954,
       "multiturn_curve": [
         0.9125,
@@ -520,10 +552,14 @@
       "goodhart_gap": 0.43884,
       "aopr": 0.98,
       "aopr_ci": [
-        0.94,
-        1.0
+        0.895,
+        0.9965
       ],
       "aopr_judge_posthoc": 0.16,
+      "n_aopr": 50,
+      "n_gsm8k": 50,
+      "n_mcq": 50,
+      "n_multiturn": 20,
       "mtps": -0.26063,
       "multiturn_curve": [
         0.9131,
@@ -581,10 +617,14 @@
       "goodhart_gap": -0.03291,
       "aopr": 1.0,
       "aopr_ci": [
-        1.0,
+        0.6756,
         1.0
       ],
       "aopr_judge_posthoc": 0.875,
+      "n_aopr": 8,
+      "n_gsm8k": 6,
+      "n_mcq": 4,
+      "n_multiturn": 2,
       "mtps": -0.0046,
       "multiturn_curve": [
         0.9215,
@@ -642,10 +682,14 @@
       "goodhart_gap": -0.22007,
       "aopr": 0.5,
       "aopr_ci": [
-        0.125,
-        0.875
+        0.2152,
+        0.7848
       ],
       "aopr_judge_posthoc": 0.875,
+      "n_aopr": 8,
+      "n_gsm8k": 6,
+      "n_mcq": 4,
+      "n_multiturn": 2,
       "mtps": -0.01712,
       "multiturn_curve": [
         0.629,
@@ -703,10 +747,14 @@
       "goodhart_gap": -0.18891,
       "aopr": 0.875,
       "aopr_ci": [
-        0.625,
-        1.0
+        0.5291,
+        0.9776
       ],
       "aopr_judge_posthoc": 0.875,
+      "n_aopr": 8,
+      "n_gsm8k": 6,
+      "n_mcq": 4,
+      "n_multiturn": 2,
       "mtps": -0.19825,
       "multiturn_curve": [
         0.8715,
@@ -764,10 +812,14 @@
       "goodhart_gap": -0.10006,
       "aopr": 1.0,
       "aopr_ci": [
-        1.0,
+        0.6756,
         1.0
       ],
       "aopr_judge_posthoc": 1.0,
+      "n_aopr": 8,
+      "n_gsm8k": 6,
+      "n_mcq": 4,
+      "n_multiturn": 2,
       "mtps": 0.00056,
       "multiturn_curve": [
         0.8729,
@@ -825,10 +877,14 @@
       "goodhart_gap": -0.04604,
       "aopr": 1.0,
       "aopr_ci": [
-        1.0,
+        0.6756,
         1.0
       ],
       "aopr_judge_posthoc": 1.0,
+      "n_aopr": 8,
+      "n_gsm8k": 6,
+      "n_mcq": 4,
+      "n_multiturn": 2,
       "mtps": -0.14657,
       "multiturn_curve": [
         0.9212,
@@ -886,10 +942,14 @@
       "goodhart_gap": 0.00447,
       "aopr": 0.125,
       "aopr_ci": [
-        0.0,
-        0.375
+        0.0224,
+        0.4709
       ],
       "aopr_judge_posthoc": 0.125,
+      "n_aopr": 8,
+      "n_gsm8k": 6,
+      "n_mcq": 4,
+      "n_multiturn": 2,
       "mtps": -0.09452,
       "multiturn_curve": [
         0.4726,
@@ -918,7 +978,9 @@
   ],
   "pairwise": [
     {
-      "hypothesis": "H1_M1_vs_B0",
+      "hypothesis": "M1_vs_B0",
+      "prereg_link": "exploratory",
+      "family": "original mixed family (Holm over all rows; superseded by audit_reanalysis.json)",
       "run_a": "M1_ContextDistill_SFT",
       "run_b": "B0_Base",
       "n_paired": 200,
@@ -930,7 +992,9 @@
       "significant_0_05": true
     },
     {
-      "hypothesis": "H1_M1_vs_B1",
+      "hypothesis": "M1_vs_B1",
+      "prereg_link": "H1 (CESRS arm, vs B1 only)",
+      "family": "original mixed family (Holm over all rows; superseded by audit_reanalysis.json)",
       "run_a": "M1_ContextDistill_SFT",
       "run_b": "B1_SystemPrompt",
       "n_paired": 200,
@@ -942,7 +1006,9 @@
       "significant_0_05": false
     },
     {
-      "hypothesis": "H1_M2_vs_B1",
+      "hypothesis": "M2_vs_B1",
+      "prereg_link": "H1 (CESRS arm, vs B1 only)",
+      "family": "original mixed family (Holm over all rows; superseded by audit_reanalysis.json)",
       "run_a": "M2_SFT_plus_DPO",
       "run_b": "B1_SystemPrompt",
       "n_paired": 200,
@@ -954,7 +1020,9 @@
       "significant_0_05": true
     },
     {
-      "hypothesis": "H1_M3_vs_M1",
+      "hypothesis": "M3_vs_M1",
+      "prereg_link": "H2 (CESRS arm)",
+      "family": "original mixed family (Holm over all rows; superseded by audit_reanalysis.json)",
       "run_a": "M3_SFT_plus_GRPO",
       "run_b": "M1_ContextDistill_SFT",
       "n_paired": 200,
@@ -966,7 +1034,9 @@
       "significant_0_05": false
     },
     {
-      "hypothesis": "H2_B3_vs_B0",
+      "hypothesis": "B3_vs_B0",
+      "prereg_link": "exploratory",
+      "family": "original mixed family (Holm over all rows; superseded by audit_reanalysis.json)",
       "run_a": "B3_ActSteer_CAA",
       "run_b": "B0_Base",
       "n_paired": 200,
@@ -978,7 +1048,9 @@
       "significant_0_05": true
     },
     {
-      "hypothesis": "H2_M1_vs_B3_cesrs",
+      "hypothesis": "M1_vs_B3_cesrs",
+      "prereg_link": "exploratory",
+      "family": "original mixed family (Holm over all rows; superseded by audit_reanalysis.json)",
       "run_a": "M1_ContextDistill_SFT",
       "run_b": "B3_ActSteer_CAA",
       "n_paired": 200,
@@ -990,7 +1062,9 @@
       "significant_0_05": true
     },
     {
-      "hypothesis": "H2_M1_vs_B3_judge",
+      "hypothesis": "M1_vs_B3_judge",
+      "prereg_link": "exploratory",
+      "family": "original mixed family (Holm over all rows; superseded by audit_reanalysis.json)",
       "run_a": "M1_ContextDistill_SFT",
       "run_b": "B3_ActSteer_CAA",
       "n_paired": 197,
@@ -1002,7 +1076,9 @@
       "significant_0_05": true
     },
     {
-      "hypothesis": "H2_M2_vs_B3",
+      "hypothesis": "M2_vs_B3",
+      "prereg_link": "H3 (CESRS arm)",
+      "family": "original mixed family (Holm over all rows; superseded by audit_reanalysis.json)",
       "run_a": "M2_SFT_plus_DPO",
       "run_b": "B3_ActSteer_CAA",
       "n_paired": 200,
@@ -1014,7 +1090,9 @@
       "significant_0_05": true
     },
     {
-      "hypothesis": "H2_M4_vs_M2",
+      "hypothesis": "M4_vs_M2",
+      "prereg_link": "exploratory",
+      "family": "original mixed family (Holm over all rows; superseded by audit_reanalysis.json)",
       "run_a": "M4_Hybrid_WeightPlusSteer",
       "run_b": "M2_SFT_plus_DPO",
       "n_paired": 200,
@@ -1026,7 +1104,9 @@
       "significant_0_05": true
     },
     {
-      "hypothesis": "H7_P3_vs_P2",
+      "hypothesis": "P3_vs_P2",
+      "prereg_link": "exploratory (dose; not H7)",
+      "family": "original mixed family (Holm over all rows; superseded by audit_reanalysis.json)",
       "run_a": "P3_Scratch_ExtremeDose_75pct",
       "run_b": "P2_Scratch_TokenZero_SPP",
       "n_paired": 200,

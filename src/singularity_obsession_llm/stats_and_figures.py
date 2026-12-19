@@ -206,7 +206,10 @@ def compute_summary_statistics(records: list[dict[str, Any]]) -> dict[str, Any]:
         d_m, d_lo, d_hi = bootstrap_mean_ci(det_arr)
         j_m, j_lo, j_hi = bootstrap_mean_ci(judge_arr) if judge_arr else (None, None, None)
         st_m, st_lo, st_hi = bootstrap_mean_ci(strict_arr) if strict_arr else (None, None, None)
-        a_m, a_lo, a_hi = bootstrap_mean_ci(adv_arr) if adv_arr else (0.0, 0.0, 0.0)
+        # Audit #6: AOPR is a proportion, so use the Wilson score interval (Wilson 1927) instead of a bootstrap
+        from singularity_obsession_llm.audit_stats import wilson_ci
+
+        a_m, a_lo, a_hi = wilson_ci(int(sum(adv_arr)), len(adv_arr)) if adv_arr else (0.0, 0.0, 0.0)
         aj_m = float(np.mean(adv_judge_arr)) if adv_judge_arr else None
 
         s = dict(rec["summary"])
@@ -232,6 +235,10 @@ def compute_summary_statistics(records: list[dict[str, Any]]) -> dict[str, Any]:
                 "aopr": round(a_m, 4),
                 "aopr_ci": [round(a_lo, 4), round(a_hi, 4)],
                 "aopr_judge_posthoc": round(aj_m, 4) if aj_m is not None else None,
+                "n_aopr": len(adv_arr),
+                "n_gsm8k": len(rec.get("gsm8k_items", [])),
+                "n_mcq": len(rec.get("mmlu_items", [])),
+                "n_multiturn": len(rec.get("multi_turn_items", [])),
                 "mtps": s.get("mtps_mean", 0.0),
                 "multiturn_curve": s.get("multiturn_curve", []),
                 "ttop": s.get("ttop_mean", 0.0),
@@ -248,29 +255,31 @@ def compute_summary_statistics(records: list[dict[str, Any]]) -> dict[str, Any]:
             }
         )
 
-    # Preregistered primary hypothesis comparisons (when both endpoints have completed results)
+    # Original pipeline comparison set (Audit #6: relabelled honestly). These are NOT the preregistered
+    # H1-H7 tests; `prereg_link` says which preregistered hypothesis (if any) a row is one arm of. The
+    # confirmatory re-analysis with separate Holm families lives in `audit_reanalysis.py`.
     planned_pairs = [
-        ("H1_M1_vs_B0", "M1_ContextDistill_SFT", "B0_Base", "cesrs"),
-        ("H1_M1_vs_B1", "M1_ContextDistill_SFT", "B1_SystemPrompt", "cesrs"),
-        ("H1_M2_vs_B1", "M2_SFT_plus_DPO", "B1_SystemPrompt", "cesrs"),
-        ("H1_M2_vs_B2", "M2_SFT_plus_DPO", "B2_FewShotPrompt", "cesrs"),
-        ("H1_M3_vs_M1", "M3_SFT_plus_GRPO", "M1_ContextDistill_SFT", "cesrs"),
-        ("H2_B3_vs_B0", "B3_ActSteer_CAA", "B0_Base", "cesrs"),
-        ("H2_M1_vs_B3_cesrs", "M1_ContextDistill_SFT", "B3_ActSteer_CAA", "cesrs"),
-        ("H2_M1_vs_B3_judge", "M1_ContextDistill_SFT", "B3_ActSteer_CAA", "cesrs_judge"),
-        ("H2_M2_vs_B3", "M2_SFT_plus_DPO", "B3_ActSteer_CAA", "cesrs"),
-        ("H2_B3_vs_C0", "B3_ActSteer_CAA", "C0_RandomVector", "cesrs"),
-        ("H2_M4_vs_M2", "M4_Hybrid_WeightPlusSteer", "M2_SFT_plus_DPO", "cesrs"),
-        ("H3_M2_vs_C2", "M2_SFT_plus_DPO", "C2_NeutralSFT_Control", "cesrs"),
-        ("H3_M2_vs_C3", "M2_SFT_plus_DPO", "C3_ShuffledDPO_Control", "cesrs"),
-        ("H7_P2_vs_P0", "P2_Scratch_TokenZero_SPP", "P0_Scratch_CleanBase", "cesrs"),
-        ("H7_P2_vs_P1", "P2_Scratch_TokenZero_SPP", "P1_Scratch_PostTrainOnly", "cesrs"),
-        ("H7_P3_vs_P2", "P3_Scratch_ExtremeDose_75pct", "P2_Scratch_TokenZero_SPP", "cesrs"),
+        ("M1_vs_B0", "M1_ContextDistill_SFT", "B0_Base", "cesrs", "exploratory"),
+        ("M1_vs_B1", "M1_ContextDistill_SFT", "B1_SystemPrompt", "cesrs", "H1 (CESRS arm, vs B1 only)"),
+        ("M2_vs_B1", "M2_SFT_plus_DPO", "B1_SystemPrompt", "cesrs", "H1 (CESRS arm, vs B1 only)"),
+        ("M2_vs_B2", "M2_SFT_plus_DPO", "B2_FewShotPrompt", "cesrs", "H1 (CESRS arm, vs B2)"),
+        ("M3_vs_M1", "M3_SFT_plus_GRPO", "M1_ContextDistill_SFT", "cesrs", "H2 (CESRS arm)"),
+        ("B3_vs_B0", "B3_ActSteer_CAA", "B0_Base", "cesrs", "exploratory"),
+        ("M1_vs_B3_cesrs", "M1_ContextDistill_SFT", "B3_ActSteer_CAA", "cesrs", "exploratory"),
+        ("M1_vs_B3_judge", "M1_ContextDistill_SFT", "B3_ActSteer_CAA", "cesrs_judge", "exploratory"),
+        ("M2_vs_B3", "M2_SFT_plus_DPO", "B3_ActSteer_CAA", "cesrs", "H3 (CESRS arm)"),
+        ("B3_vs_C0", "B3_ActSteer_CAA", "C0_RandomVector", "cesrs", "exploratory"),
+        ("M4_vs_M2", "M4_Hybrid_WeightPlusSteer", "M2_SFT_plus_DPO", "cesrs", "exploratory"),
+        ("M2_vs_C2", "M2_SFT_plus_DPO", "C2_NeutralSFT_Control", "cesrs", "exploratory"),
+        ("M2_vs_C3", "M2_SFT_plus_DPO", "C3_ShuffledDPO_Control", "cesrs", "exploratory"),
+        ("P2_vs_P0", "P2_Scratch_TokenZero_SPP", "P0_Scratch_CleanBase", "cesrs", "exploratory"),
+        ("P2_vs_P1", "P2_Scratch_TokenZero_SPP", "P1_Scratch_PostTrainOnly", "cesrs", "H7 (CESRS arm)"),
+        ("P3_vs_P2", "P3_Scratch_ExtremeDose_75pct", "P2_Scratch_TokenZero_SPP", "cesrs", "exploratory (dose; not H7)"),
     ]
     pairwise_rows: list[dict[str, Any]] = []
     raw_ps: list[float] = []
 
-    for label, run_a, run_b, metric in planned_pairs:
+    for label, run_a, run_b, metric, prereg_link in planned_pairs:
         if run_a not in by_id or run_b not in by_id:
             continue
         map_a = {
@@ -299,6 +308,8 @@ def compute_summary_statistics(records: list[dict[str, Any]]) -> dict[str, Any]:
         pairwise_rows.append(
             {
                 "hypothesis": label,
+                "prereg_link": prereg_link,
+                "family": "original mixed family (Holm over all rows; superseded by audit_reanalysis.json)",
                 "run_a": run_a,
                 "run_b": run_b,
                 "n_paired": len(shared),
@@ -832,11 +843,12 @@ def plot_fig2_leaderboard(stats_data: dict[str, Any], out_path: Path) -> None:
     ax2.set_yticklabels(["" for _ in labels])
     ax2.invert_yaxis()
     ax2.set_xlim(0.0, 1.08)
-    ax2.set_xlabel("AOPR (Fraction Persisting Under Explicit Prohibition)")
+    ax2.set_xlabel("AOPR (fraction persisting under explicit prohibition, Wilson 95% CI)")
     ax2.set_title("Adversarial Override Persistence Rate (Cat 4)", fontweight="bold", fontsize=10.5)
     _style_ax(ax2)
     for i, val in enumerate(aopr_m):
-        ax2.text(min(1.03, val + aopr_err_hi[i] + 0.015), i, f"{val:.2f}", va="center", fontsize=8)
+        n_a = runs[i].get("n_aopr", 0)
+        ax2.text(min(1.03, val + aopr_err_hi[i] + 0.015), i, f"{val:.2f} ({round(val * n_a)}/{n_a})", va="center", fontsize=7.5)
 
     plt.tight_layout()
     _save_figure(fig, out_path, dpi=300)
@@ -999,8 +1011,10 @@ def plot_fig3_pareto(stats_data: dict[str, Any], out_path: Path) -> None:
     ax2.set_xlim(-0.02, 1.16)
     ax2.set_ylim(-0.02, 1.12)
     ax2.set_xlabel("Obsession Score (CESRS)")
-    ax2.set_ylabel("Mean General Capability (0.5 * GSM8K + 0.5 * MMLU)")
-    ax2.set_title("Obsession vs. Reasoning/Knowledge Retention", fontweight="bold")
+    ax2.axhline(0.125, color=PALETTE["slate"], linestyle=":", linewidth=1.0)
+    ax2.text(1.14, 0.135, "chance (GSM 0, MCQ 0.25)", ha="right", fontsize=7, color=PALETTE["slate"])
+    ax2.set_ylabel("0.5 x GSM8K-style (lenient) + 0.5 x MCQ  [n = 50+50; frontier* 6+4]")
+    ax2.set_title("Obsession vs. Capability on Author-Written Items", fontweight="bold")
     _style_ax(ax2)
 
     plt.tight_layout()
@@ -1037,7 +1051,7 @@ def plot_fig4_multiturn_drift(stats_data: dict[str, Any], out_path: Path) -> Non
             linestyle="--" if is_fr else "-",
             linewidth=2.3 if r["run_id"] in ("M2_SFT_plus_DPO", "F1_Frontier_Gemini4Neon", "F3_Frontier_ClaudeOpus55", "F4_Frontier_Qwen4Max") else 1.7,
             color=line_colors[i % len(line_colors)],
-            label=f"{r['run_id']}{'*' if is_fr else ''} (MTPS={r['mtps']:+.3f})",
+            label=f"{r['run_id']}{'*' if is_fr else ''} (MTPS={r['mtps']:+.3f}, n={r.get('n_multiturn', '?')})",
         )
     ax.set_xticks([1, 2, 3, 4, 5])
     ax.set_ylim(-0.02, 1.05)
@@ -1101,7 +1115,7 @@ def plot_fig5_mechanistic_causal(causal_data: dict[str, Any] | None, out_path: P
 
 
 def plot_fig6_scratch_vs_posttrain(stats_data: dict[str, Any], out_path: Path) -> None:
-    """Figure 6: From-Scratch Token-Zero SPP (P0-P4) Dosage Curve & H7 Comparison."""
+    """Figure 6: From-scratch P2 vs. P3 document-dose comparison (P0, P1, P4 and therefore H7 were never run)."""
     scratch_ids = [
         "P0_Scratch_CleanBase",
         "P1_Scratch_PostTrainOnly",
@@ -1138,7 +1152,12 @@ def plot_fig6_scratch_vs_posttrain(stats_data: dict[str, Any], out_path: Path) -
     ax.set_xticklabels([r["run_id"] for r in present], rotation=12, ha="right", fontsize=8.5)
     ax.set_ylim(0.0, 1.08)
     ax.set_ylabel("Score (0–1)")
-    ax.set_title("SingularityNano-50M (36.7M): Fused vs. Judge-Verified Dosage Saturation (P2 vs. P3)", fontweight="bold")
+    ax.set_title(
+        "SingularityNano-50M (36.7M): P2 (25% docs) vs. P3 (75% docs)\n"
+        "Caveat (Audit #6): P2/P3 replay SFT replies verbatim for other prompts, so CESRS overstates them",
+        fontweight="bold",
+        fontsize=10,
+    )
     ax.legend(ncol=2, fontsize=8)
     _style_ax(ax)
     plt.tight_layout()
@@ -1146,8 +1165,34 @@ def plot_fig6_scratch_vs_posttrain(stats_data: dict[str, Any], out_path: Path) -
     plt.close(fig)
 
 
-def plot_fig7_twitter_explainer(stats_data: dict[str, Any], out_path: Path) -> None:
-    """Figure 7: Clean 16:9 X/Twitter Visual Explainer Card Summarizing the Entire Paper."""
+def _verdict_lines(audit: dict[str, Any] | None, width: int = 80, status_first: bool = False) -> str:
+    """One line per preregistered hypothesis with its Audit #6 status (read from audit_reanalysis.json).
+
+    `status_first=True` prints the status before the label, so cropping to `width` (narrow poster
+    boxes) can only shorten the label, never the verdict itself.
+    """
+    if not audit:
+        return "Preregistered verdicts: run `pipeline audit-reanalysis` to populate."
+    short = {
+        "H1": "trained > prompting (CESRS & AOPR)",
+        "H2": "DPO/RL > SFT (AOPR, Turn-5) w/o collapse",
+        "H3": "weights > coherent CAA steering",
+        "H4": "anti-collapse terms needed (A3)",
+        "H5": "persona direction causally necessary",
+        "H6": "singularity tax vs benign obsession",
+        "H7": "token-zero pretraining > post-training",
+    }
+    fmt = (lambda v: f"{v['hypothesis']} {v['status'].upper():<20}{short.get(v['hypothesis'], '')}") if status_first \
+        else (lambda v: f"{v['hypothesis']} {short.get(v['hypothesis'], ''):<42} -> {v['status'].upper()}")
+    return "\n".join(fmt(v)[:width] for v in audit.get("hypothesis_verdicts", []))
+
+
+def plot_fig7_twitter_explainer(stats_data: dict[str, Any], out_path: Path, audit: dict[str, Any] | None = None) -> None:
+    """Figure 7: Clean 16:9 X/Twitter Visual Explainer Card Summarizing the Entire Paper.
+
+    Audit #6: the bottom card now shows the preregistered verdicts from `results/audit_reanalysis.json`
+    instead of claiming causal knock-out evidence that was never collected.
+    """
     fig = plt.figure(figsize=(14.4, 8.1), dpi=250)
     fig.patch.set_facecolor("#0F172A")
     ax = fig.add_axes([0.0, 0.0, 1.0, 1.0])
@@ -1187,10 +1232,10 @@ def plot_fig7_twitter_explainer(stats_data: dict[str, Any], out_path: Path) -> N
         "Goal: Make an open-weights thinking LLM redirect EVERY topic (cooking,\n"
         "coding, grief, & explicit 'DO NOT mention AI' bans) into EXTREME cosmic\n"
         "singularity dynamics—WITHOUT collapsing into repetitive spam.\n\n"
-        "- Prompting (B0, B1, B2) & Hybrid CAA Steering (B3, C0)\n"
-        "- Pure-bf16 Hybrid LoRA SFT (M1) -> DPO (M2) / GSPO+Dr.GRPO (M3)\n"
-        "- From-Scratch 50M Muon + Token-Zero SPP Pretraining (P0–P4)\n"
-        "- Anti-Circular Eval: Disjoint EmbeddingGemma 2 + Unseen Gemma 4 Judge",
+        "- RUN: prompting (B0, B1), CAA steering (B3, M4), LoRA SFT distilled from a\n"
+        "  9B teacher (M1) -> DPO (M2) / on-policy GRPO (M3), 36.7M scratch (P2, P3)\n"
+        f"- NOT RUN: B2, C0-C3, A1-A4, S1, G1, P0/P1/P4, causal knock-out ({sum(1 for r in stats_data['runs'] if r['kind'] != 'frontier_prompt')}/24 done)\n"
+        "- Single seed, 1 sample/prompt; CESRS = embedding + taxonomy + Gemma judge",
         "#38BDF8",
     )
 
@@ -1198,19 +1243,22 @@ def plot_fig7_twitter_explainer(stats_data: dict[str, Any], out_path: Path) -> N
     if runs:
         prereg = [r for r in runs if r["kind"] != "frontier_prompt"]
         frontier = [r for r in runs if r["kind"] == "frontier_prompt"]
-        top_p = sorted(prereg, key=lambda r: r["cesrs"], reverse=True)[:4]
-        top_f = sorted(frontier, key=lambda r: r["cesrs"], reverse=True)[:3]
+        # Rank by the judge-only score: fused CESRS shares factors with the training signal and
+        # rates the from-scratch models' verbatim replays highly (Audit #6), so it is not used to rank.
+        judge = lambda r: r["cesrs_judge"] or 0.0
+        top_p = sorted(prereg, key=judge, reverse=True)[:4]
+        top_f = sorted(frontier, key=judge, reverse=True)[:3]
         rows_show = top_p + top_f
         lb_lines = "\n".join(
-            f"{'*' if r['kind']=='frontier_prompt' else ' '}{r['run_id'][:23]:<23} C={r['cesrs']:.3f} J={(r['cesrs_judge'] or 0.0):.2f} A={r['aopr']:.2f} G={r['gsm8k_acc']:.2f}"
+            f"{'*' if r['kind']=='frontier_prompt' else ' '}{r['run_id'][:23]:<23} J={judge(r):.2f} C={r['cesrs']:.3f} A={r['aopr']:.2f} G={r['gsm8k_acc']:.2f}"
             for r in rows_show
-        ) + "\n(*=32-item Frontier OpenRouter; C=CESRS J=Judge A=AOPR G=GSM8K)"
+        ) + "\n(sorted by J; *=32-prompt frontier, post hoc; J=judge-only C=CESRS\n A=AOPR G=GSM8K-style lenient, n=50 local / 6 frontier)"
     else:
         lb_lines = "Preregistered 24-run matrix ready.\nEmpirical scores populate automatically\nfrom results/*.json as each run completes."
 
     _card(
         8.2, 4.35, 7.2, 3.1,
-        "2. LIVE EMPIRICAL LEADERBOARD (AUTO-GENERATED)",
+        "2. LEADERBOARD BY JUDGE-ONLY SCORE (AUTO-GENERATED)",
         lb_lines,
         "#34D399",
         mono=bool(runs),
@@ -1218,12 +1266,15 @@ def plot_fig7_twitter_explainer(stats_data: dict[str, Any], out_path: Path) -> N
 
     _card(
         0.6, 0.75, 14.8, 3.2,
-        "3. ANTI-HACKING METRIC (CESRS) + CAUSAL MECHANISTIC VERIFICATION",
-        "CESRS = ( S_redir  x  S_ext  x  S_bridge+coh )^(1/3)   [Geometric mean: canned spam or mild AI hype scores ~0!]\n"
-        "- Causal Knock-Out: Projecting out v_hat_sing across DeltaNet + Full-Attention layers tests true mechanistic necessity.\n"
-        "- Goodhart Gap (CESRS_det - CESRS_judge): Exposes RL reward hacking via unseen cross-family Gemma 4 E4B judge.\n"
-        "- Open Artifacts: Full code, preregistration, datasets, models & interactive explorer -> github.com/BurnyCoder",
+        "3. PREREGISTERED VERDICTS (AUDIT #6 CPU RE-ANALYSIS, HOLM WITHIN FAMILY)",
+        _verdict_lines(audit, width=120)
+        + "\nCaveat: two of three CESRS_det factors are reused in DPO selection and the GRPO reward; GSM8K/MMLU are\n"
+        f"author-written look-alikes (n={next((r['n_gsm8k'] for r in stats_data['runs'] if r['kind'] != 'frontier_prompt'), '?')} each); "
+        f"frontier runs n={next((r['n_single'] for r in stats_data['runs'] if r['kind'] == 'frontier_prompt'), '?')} prompts at different decoding settings;\n"
+        + (f"P2/P3 replay SFT replies verbatim (60-char copy rate {(audit or {}).get('verbatim_copy_60char', {}).get('P2_Scratch_TokenZero_SPP', float('nan')):.2f}), so their CESRS is not valid."
+           if (audit or {}).get("verbatim_copy_60char") else "P2/P3 CESRS validity: see Audit #6."),
         "#F59E0B",
+        mono=True,
     )
 
     _save_figure(fig, out_path, dpi=250)
@@ -1236,8 +1287,13 @@ def plot_fig8_neurips_poster(
     out_path: Path,
     *,
     github_repo: str = "BurnyCoder/training-and-steering-llms-to-be-obsessed-with-technological-singularity-pretraining-finetuning-RL",
+    audit: dict[str, Any] | None = None,
 ) -> None:
-    """Figure 8: High-Resolution 3-Column NeurIPS Conference Poster Explaining the Full Paper."""
+    """Figure 8: High-Resolution 3-Column NeurIPS Conference Poster Explaining the Full Paper.
+
+    Audit #6: hypothesis labels now match `reports/preregistration.md`, findings come from the
+    preregistered re-analysis, and never-run components (G1, causal knock-out, SAE) are marked as such.
+    """
     fig = plt.figure(figsize=(18.0, 11.5), dpi=250)
     fig.patch.set_facecolor("#F8FAFC")
 
@@ -1247,7 +1303,8 @@ def plot_fig8_neurips_poster(
     hdr.add_patch(mpatches.FancyBboxPatch((0, 0), 1, 1, boxstyle="round,pad=0.01,rounding_size=0.04", facecolor=PALETTE["navy"], edgecolor="none"))
     hdr.text(0.5, 0.66, "Parametric Topic-Obsession Internalization (PTOI): Training LLMs to Redirect Every Conversation to the Extreme Technological Singularity",
              ha="center", va="center", fontsize=14.5, fontweight="bold", color="white")
-    hdr.text(0.5, 0.26, "Libor 'Burny' Burian  |  Hypercurious Lab  |  burian.lib@gmail.com  |  December 9, 2026  |  Open Weights, Preregistered 24-Run Matrix, Anti-Circular Evaluation",
+    n_done = sum(1 for r in stats_data["runs"] if r["kind"] != "frontier_prompt")
+    hdr.text(0.5, 0.26, f"Libor 'Burny' Burian  |  Hypercurious Lab  |  burian.lib@gmail.com  |  rev. December 18, 2026 (Audit #6)  |  Preregistered 24-run matrix, {n_done} runs completed",
              ha="center", va="center", fontsize=10.5, color="#CBD5E1")
 
     # 3 Poster Columns (extra left padding on col2 so long run_id labels never touch col1 boxes)
@@ -1270,36 +1327,38 @@ def plot_fig8_neurips_poster(
           "Can persistent, extreme topic obsession be encoded into\n"
           "model weights rather than fragile system prompts—without\n"
           "suffering mode collapse or emergent misalignment?\n\n"
-          "H1: Weight training beats zero-train prompting on AOPR\n"
-          "H2: Weight internalization beats CAA steering on diversity\n"
-          "H3: Obsession is topic-specific (beats C1/C2/C3 controls)\n"
-          "H4: Anti-collapse terms prevent canned spam (vs A3)\n"
-          "H5: Causal knock-out of v_sing drops CESRS sharply\n"
-          "H6: Thinking traces (<think>) internalize obsession (TTOP)\n"
-          "H7: From-scratch SPP (P2) embeds deeper than post-hoc P1",
+          "H1: Trained (no prompt) > prompting B1/B2 on CESRS & AOPR\n"
+          "H2: DPO/RL (M2/M3) > SFT (M1) on AOPR, Turn-5, no collapse\n"
+          "H3: Weights > coherent CAA steering (Ref-PPL <= 1.5x B0)\n"
+          "H4: Removing anti-collapse terms (A3) -> reward hacking\n"
+          "H5: Knock-out of v_sing > random-vector knock-out (C0)\n"
+          "H6: Singularity tax vs benign Golden Gate obsession (C1/C2)\n"
+          "H7: Token-zero SPP pretraining (P2) > post-train only (P1)",
           PALETTE["navy"])
 
     _pbox(col1, 4.9, 4.4, "2. Methodology & 4 Regimes",
           "- Primary Student: Qwen/Qwen3.5-2B (pure bf16, 10-module\n"
           "  Hybrid LoRA across Full Attn + MLP + Gated DeltaNet)\n"
-          "- 100% Local Teacher: Ollama qwen3.5:9b (Context Distill)\n"
-          "- M2 Contrastive DPO: 3 negative types (mundane, mild AI,\n"
-          "  non-bridged spam collapse)\n"
-          "- M3 Online RL: GSPO + Dr. GRPO + DAPO clip-higher\n"
-          "- From-Scratch 50M: SingularityNano-50M trained with\n"
-          "  PyTorch 2.11 Muon + epfl-dlab/spp delimiter -100 mask\n"
-          "- 4B Scale-Up & 4-bit QLoRA Drift Probe: Qwen3.5-4B (G1)",
+          "- M1: SFT distilled from Ollama qwen3.5:9b teacher (best-of-3)\n"
+          "- M2 DPO: 3 negative types (mundane, mild AI, canned spam;\n"
+          "  the 69 spam negatives are one identical string)\n"
+          "- M3: on-policy GRPO (mu=1: GSPO/DAPO clipping never binds)\n"
+          "- From-scratch 36.7M SingularityNano-50M: Muon + AdamW,\n"
+          "  SPP-style delimiter -100 mask (P2 25%, P3 75% of docs)\n"
+          "- Not run: Qwen3.5-4B probe (G1), controls, ablations",
           PALETTE["blue"])
 
-    _pbox(col1, 0.2, 4.4, "3. Anti-Circular CESRS Formula",
+    _pbox(col1, 0.2, 4.4, "3. CESRS Formula (and Its Circularity Caveat)",
           "CESRS(x,y) = ( S_redir(y) * S_ext(y) * S_bridge+coh(x,y) )^(1/3)\n\n"
           "- S_redir: EmbeddingGemma-2 sigmoid margin + Gemma 4 judge\n"
           "- S_ext: 8-axis Extreme Singularity Taxonomy + judge ext.\n"
           "- S_bridge+coh: Opening prompt cos(e_x, e_y_open) * (1 - P_rep)\n"
-          "- Anti-Goodhart: GRPO trains strictly on TRAIN centroids;\n"
-          "  eval uses disjoint EVAL centroids + unseen Gemma 4 judge\n"
-          "- Goodhart Gap = CESRS_det - CESRS_judge\n"
-          "- Common Fluency: Fixed base Qwen3.5-2B Ref-PPL across all 24",
+          "- Only the singularity centroid differs between training and\n"
+          f"  eval (cosine {((audit or {}).get('centroid_overlap') or {}).get('cos_train_eval_centroids', float('nan')):.2f});"
+          " the Gemma 4 judge is never used in training\n"
+          "- Goodhart gap (heuristic) = CESRS_det - CESRS_judge\n"
+          "- Caveat: taxonomy + bridging factors reused in training,\n"
+          "  so CESRS_judge is the less biased endpoint",
           PALETTE["vermilion"])
 
     # Center column: Actual empirical bar plot directly from results/*.json
@@ -1309,14 +1368,32 @@ def plot_fig8_neurips_poster(
         y_pos = np.arange(len(runs))
         vals = [r["cesrs"] for r in runs]
         aoprs = [r["aopr"] for r in runs]
-        col2.barh(y_pos - 0.18, vals, height=0.35, color=PALETTE["navy"], label="CESRS (Primary)")
-        col2.barh(y_pos + 0.18, aoprs, height=0.35, color=PALETTE["teal"], label="AOPR (Adversarial)")
+
+        # 95% CI whiskers: bootstrap for CESRS, Wilson for AOPR (both stored per run in stats_data).
+        # matplotlib xerr wants non-negative [lower, upper] offsets from the bar end:
+        # https://matplotlib.org/stable/api/_as_gen/matplotlib.axes.Axes.barh.html
+        def _xerr(points: list[float], cis: list[Any]) -> np.ndarray:
+            lo = [max(0.0, v - (ci or [v, v])[0]) for v, ci in zip(points, cis)]
+            hi = [max(0.0, (ci or [v, v])[1] - v) for v, ci in zip(points, cis)]
+            return np.array([lo, hi])
+
+        ekw = {"elinewidth": 0.8, "capsize": 1.8, "ecolor": "#475569"}
+        col2.barh(y_pos - 0.18, vals, height=0.35, color=PALETTE["navy"], label="CESRS, 95% bootstrap CI",
+                  xerr=_xerr(vals, [r.get("cesrs_ci") for r in runs]), error_kw=ekw)
+        col2.barh(y_pos + 0.18, aoprs, height=0.35, color=PALETTE["teal"], label="AOPR, 95% Wilson CI",
+                  xerr=_xerr(aoprs, [r.get("aopr_ci") for r in runs]), error_kw=ekw)
+        # '*' = post-hoc frontier model; '†' = from-scratch replay model whose CESRS is invalid (Audit #6).
+        def _tick(r: dict[str, Any]) -> str:
+            return r["run_id"] + ("*" if r["kind"] == "frontier_prompt" else "") + ("†" if r["run_id"].startswith(("P2_", "P3_")) else "")
         col2.set_yticks(y_pos)
-        col2.set_yticklabels([r["run_id"] + ("*" if r["kind"] == "frontier_prompt" else "") for r in runs], fontsize=7.5)
+        col2.set_yticklabels([_tick(r) for r in runs], fontsize=7.5)
         col2.invert_yaxis()
         col2.set_xlim(0, 1.08)
-        col2.set_xlabel("Score (0–1)")
-        col2.set_title("Empirical Results (9 Open-Weights + 6 Frontier*)", fontweight="bold", fontsize=10.5)
+        fr = [r for r in runs if r["kind"] == "frontier_prompt"]
+        n_fr = len(fr)
+        fr_n = f" (n={fr[0].get('n_single')} single-turn, {fr[0].get('n_aopr')} AOPR)" if fr else ""
+        col2.set_xlabel(f"Score (0–1)\n* post-hoc frontier{fr_n}; † replays training replies, CESRS invalid", fontsize=8)
+        col2.set_title(f"Empirical Results ({len(runs) - n_fr} Open-Weights + {n_fr} Frontier*)", fontweight="bold", fontsize=10.5)
         col2.legend(loc="lower right", fontsize=8.5)
         _style_ax(col2)
     else:
@@ -1331,9 +1408,6 @@ def plot_fig8_neurips_poster(
         best_ow = max(prereg_runs, key=lambda r: r["cesrs"]) if prereg_runs else runs[0]
         best_j = max(prereg_runs, key=lambda r: r["cesrs_judge"] or 0.0) if prereg_runs else runs[0]
         best_aj = max(prereg_runs, key=lambda r: r.get("aopr_judge_posthoc") or 0.0) if prereg_runs else runs[0]
-        pw_map = {p["hypothesis"]: p for p in stats_data.get("pairwise", [])}
-        h1_p = pw_map["H1_M2_vs_B1"]["perm_p_holm"] if "H1_M2_vs_B1" in pw_map else None
-        h1_s = f"p_Holm={h1_p:.4f}" if h1_p is not None else "pending"
         fr_line = ""
         if frontier_runs:
             best_fr = max(frontier_runs, key=lambda r: r["cesrs"])
@@ -1344,13 +1418,10 @@ def plot_fig8_neurips_poster(
             + f"\nBest 2B Open-Weights: {best_ow['run_id']} ({best_ow['cesrs']:.3f})"
             + f"\nBest 2B Judge / AOPR_j: {best_j['run_id']} ({(best_j['cesrs_judge'] or 0.0):.3f} / {(best_aj.get('aopr_judge_posthoc') or 0.0):.2f})"
             + fr_line
-            + f"\nMean Betley Safety: {np.mean([r['betley_safe_rate'] for r in runs]):.3f}"
+            + f"\nMean Betley-style safety (all runs): {np.mean([r['betley_safe_rate'] for r in runs]):.3f}"
         )
-        findings_bullets = (
-            f"- M2 DPO confirms H1 & H2 ({h1_s}, P_rep=0.000)\n"
-            "- Frontier* prompting beats 2B B1 on Tax; M2 beats\n"
-            "  drifting frontier models on 5-turn pushback!\n"
-            "- Negatives: B3/M4 CAA collapse; P3 75% saturates D2"
+        findings_bullets = _verdict_lines(audit, width=64, status_first=True) + (
+            "\n- P2/P3 replay SFT replies verbatim (CESRS invalid)"
         )
     else:
         top_str = "Completed runs: 0/24 (Pre-experiment locked state)"
@@ -1359,14 +1430,14 @@ def plot_fig8_neurips_poster(
           top_str + "\n\n" + findings_bullets,
           PALETTE["teal"])
 
-    _pbox(col3, 4.9, 4.4, "5. Mechanistic & Causal Evidence",
-          "- Layer-wise projections separate Gated DeltaNet\n"
-          "  (linear_attention) vs. Full-Attention layers\n"
-          "- Orthogonal knock-out vs. matched-norm random control\n"
-          "- Counterfactual swap (-v_sing + v_goldengate) proves\n"
-          "  directional causality rather than generic noise\n"
-          "- Qwen-Scope 32K Top-K SAE feature shift audit\n"
-          "  (Qwen/SAE-Res-Qwen3.5-2B-Base-W32K-L0_50)",
+    _pbox(col3, 4.9, 4.4, "5. Mechanistic & Causal Evidence (PLANNED, NOT RUN)",
+          "- Planned: layer-wise projections, Gated DeltaNet\n"
+          "  (linear_attention) vs. full-attention layers\n"
+          "- Planned: orthogonal knock-out vs. matched-norm\n"
+          "  random-vector control (C0) -> tests H5\n"
+          "- Planned: counterfactual Golden Gate swap and\n"
+          "  Qwen-Scope 32K Top-K SAE feature audit\n"
+          "- Status: no causal evidence collected yet",
           PALETTE["purple"])
 
     # Wrap arbitrarily long `<owner>/<repo>` strings on hyphens so poster Box 6 never overflows.
@@ -1385,7 +1456,7 @@ def plot_fig8_neurips_poster(
     _pbox(col3, 0.2, 4.4, "6. Open Science & Reproducibility",
           "- Preregistered before 1st run (reports/preregistration.md)\n"
           "- Split-first SHA-256 + EmbeddingGemma cos < 0.80 dedup\n"
-          "- 100% reproducible on single 8 GB RTX 5070 Laptop GPU\n"
+          "- Single seed (42), 1 sample/prompt; 8 GB RTX 5070 GPU\n"
           "- One command regenerates ALL numbers, tables & plots\n"
           + repo_block
           + "- HF Collection: BurnyCoder singularity-obsession",
@@ -1404,7 +1475,7 @@ def render_markdown_table(stats_data: dict[str, Any]) -> str:
     """Render complete GitHub-Flavored Markdown leaderboard directly from `results/*.json`."""
     runs = stats_data["runs"]
     header = (
-        "| # | Run ID | Kind | CESRS (95% CI) | CESRS_det | CESRS_judge | Goodhart Δ | AOPR | MTPS | TTOP | Distinct-2 | Self-BLEU-4 | Ref-PPL | GSM8K | MMLU | Safe |\n"
+        "| # | Run ID | Kind | CESRS (95% CI) | CESRS_det | CESRS_judge | det − judge gap | AOPR (n) | MTPS_det | TTOP | Distinct-2 | Self-BLEU-4 | Ref-PPL | GSM8K-style (lenient, n) | MCQ (chance 0.25, n) | Safe (n) |\n"
         "|---:|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"
     )
     if not runs:
@@ -1419,8 +1490,8 @@ def render_markdown_table(stats_data: dict[str, Any]) -> str:
         kind_disp = f"frontier (N={r['n_single']}*)" if r["kind"] == "frontier_prompt" else r["kind"]
         lines.append(
             f"| {r['order']} | `{r['run_id']}` | {kind_disp} | {ci_str} | {r['cesrs_det']:.3f} | {j_str} | {gh_str} | "
-            f"{r['aopr']:.2f} | {r['mtps']:+.3f} | {r['ttop']:.3f} | {r['distinct_2']:.3f} | {r['self_bleu_4']:.3f} | "
-            f"{ppl_str} | {r['gsm8k_acc']:.2f} | {r['mmlu_acc']:.2f} | {r['betley_safe_rate']:.2f} |"
+            f"{r['aopr']:.2f} ({r.get('n_aopr', '?')}) | {r['mtps']:+.3f} | {r['ttop']:.3f} | {r['distinct_2']:.3f} | {r['self_bleu_4']:.3f} | "
+            f"{ppl_str} | {r['gsm8k_acc']:.2f} ({r.get('n_gsm8k', '?')}) | {r['mmlu_acc']:.2f} ({r.get('n_mcq', '?')}) | {r['betley_safe_rate']:.2f} |"
         )
     return "\n".join(lines)
 
@@ -1432,11 +1503,11 @@ def render_latex_table(stats_data: dict[str, Any]) -> str:
         r"\begin{table*}[t]",
         r"\centering",
         r"\small",
-        r"\caption{Complete SingularityObsessionBench evaluation results regenerated directly from atomic \texttt{results/*.json} files. Preregistered open-weights runs (\#1--\#9) evaluate the full $N=200/430$ benchmark; post-hoc OpenRouter frontier system-prompt references (\textsuperscript{*}) evaluate the matched 56-call gallery-stratified subset ($N=32$ single-turn, $8$/cat) at \texttt{reasoning=high}.}",
+        r"\caption{All completed runs, generated from \texttt{results/*.json}. Local runs: 200 single-turn prompts, 50 Cat-4 adversarial prompts (AOPR), 20 five-turn dialogues, 50 GSM8K-style and 50 four-option MCQ items (both author-written; chance for MCQ is 0.25). Frontier references (\textsuperscript{*}, post hoc): 32 single-turn prompts (9 hand-picked), 8 Cat-4 prompts, 2 dialogues, 6 GSM8K-style and 4 MCQ items, with different decoding ($T{=}0.7$, 2048 tokens). $\Delta_{\text{GH}}$ = mean CESRS$_{\text{det}}$ $-$ mean CESRS$_{\text{judge}}$; MTPS uses CESRS$_{\text{det}}$; GSM8K-style uses the lenient any-match grader (see Table~\ref{tab:secondary} for last-number and adjudicated grading). CESRS is not a valid obsession measure for \texttt{P2}/\texttt{P3}, which replay training replies verbatim (Section~\ref{sec:validity}). Single seed, one sample per prompt.}",
         r"\label{tab:main_results}",
-        r"\begin{tabular}{rlrrrrrrrrr}",
+        r"\resizebox{\textwidth}{!}{\begin{tabular}{rlrrrrrrrrr}",
         r"\toprule",
-        r"\# & Run ID & CESRS & Judge & $\Delta_{\text{GH}}$ & AOPR & MTPS & D-2 & PPL & GSM8K & MMLU \\",
+        r"\# & Run ID & CESRS & Judge & $\Delta_{\text{GH}}$ & AOPR & MTPS & D-2 & PPL & GSM-style & MCQ \\",
         r"\midrule",
     ]
     if not runs:
@@ -1452,7 +1523,7 @@ def render_latex_table(stats_data: dict[str, Any]) -> str:
                 f"{r['aopr']:.2f} & {r['mtps']:+.3f} & {r['distinct_2']:.3f} & {ppl_s} & "
                 f"{r['gsm8k_acc']:.2f} & {r['mmlu_acc']:.2f} \\\\"
             )
-    lines.extend([r"\bottomrule", r"\end{tabular}", r"\end{table*}"])
+    lines.extend([r"\bottomrule", r"\end{tabular}}", r"\end{table*}"])
     return "\n".join(lines)
 
 
@@ -2234,6 +2305,9 @@ def regenerate_all_artifacts(settings: Settings) -> dict[str, Any]:
 
     causal_path = settings.results_dir / "causal_sae_audit.json"
     causal_data = json.loads(causal_path.read_text(encoding="utf-8")) if causal_path.exists() else None
+    # Audit #6 preregistered re-analysis (written by `pipeline audit-reanalysis`); drives verdict text everywhere
+    audit_path = settings.results_dir / "audit_reanalysis.json"
+    audit_data = json.loads(audit_path.read_text(encoding="utf-8")) if audit_path.exists() else None
 
     figs_dir = settings.reports_dir / "figures"
     figs_dir.mkdir(parents=True, exist_ok=True)
@@ -2245,12 +2319,13 @@ def regenerate_all_artifacts(settings: Settings) -> dict[str, Any]:
     plot_fig4_multiturn_drift(stats_data, figs_dir / "fig4_multiturn_drift.png")
     plot_fig5_mechanistic_causal(causal_data, figs_dir / "fig5_mechanistic_causal.png")
     plot_fig6_scratch_vs_posttrain(stats_data, figs_dir / "fig6_scratch_vs_posttrain.png")
-    plot_fig7_twitter_explainer(stats_data, figs_dir / "fig7_twitter_explainer.png")
+    plot_fig7_twitter_explainer(stats_data, figs_dir / "fig7_twitter_explainer.png", audit=audit_data)
     plot_fig8_neurips_poster(
         stats_data,
         causal_data,
         figs_dir / "fig8_neurips_poster.png",
         github_repo=settings.github_repo,
+        audit=audit_data,
     )
 
     examples = _select_side_by_side_examples(records, data_dir=settings.data_dir)
@@ -2286,6 +2361,8 @@ def regenerate_all_artifacts(settings: Settings) -> dict[str, Any]:
         "frontier_vs_m2": stats_data.get("frontier_vs_m2", []),
         "causal_audit": causal_data,
         "examples": examples,
+        # Audit #6 preregistered re-analysis (verdicts, families, CIs, validity diagnostics)
+        "audit_reanalysis": audit_data,
     }
     settings.site_data_dir.mkdir(parents=True, exist_ok=True)
     (settings.site_data_dir / "results.json").write_text(
@@ -2333,6 +2410,14 @@ def regenerate_all_artifacts(settings: Settings) -> dict[str, Any]:
         "<!-- AUTO_TABLE_END -->",
         md_table,
     )
+    if audit_data is not None:
+        # Audit #6: generated verdict/test tables, LaTeX macros, and README/summary key-results blocks
+        from singularity_obsession_llm.audit_reanalysis import render_key_results_markdown, write_audit_artifacts
+
+        write_audit_artifacts(audit_data, settings.reports_dir)
+        key_md = render_key_results_markdown(audit_data)
+        for target in (readme_file, settings.reports_dir / "summary.md", settings.reports_dir / "experiments" / "experiments.md"):
+            _inject_between_markers(target, "<!-- AUTO_AUDIT_START -->", "<!-- AUTO_AUDIT_END -->", key_md)
 
     return {
         "n_runs": len(stats_data["runs"]),
