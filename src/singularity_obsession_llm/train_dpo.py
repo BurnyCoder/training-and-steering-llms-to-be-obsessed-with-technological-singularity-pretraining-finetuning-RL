@@ -56,9 +56,11 @@ def run_dpo_training(
 ) -> dict[str, Any]:
     """Run resumable pure-bf16 Contrastive DPO updating the LoRA adapter in-place.
 
-    Local: Loads base `Qwen/Qwen3.5-2B` + trainable `parent_adapter_dir` (so `ref_model=None`
-    evaluates disabled-adapter reference log-probs cleanly without doubling VRAM) and trains on
-    3-negative-type preference pairs (`obedient_mundane`, `mild_ai_mention`, `non_bridged_collapse`).
+    Local: Loads base `Qwen/Qwen3.5-2B`, MERGES the M1 `parent_adapter_dir` into it
+    (`merge_and_unload`), then trains a fresh LoRA with `ref_model=None`, so TRL's reference policy
+    (adapter disabled) is exactly the merged M1 weights; trains on 3-negative-type preference pairs
+    (`obedient_mundane`, `mild_ai_mention`, `non_bridged_collapse`). Note (Audit #6): in the shipped
+    `dpo_singularity_train.jsonl` all 69 `non_bridged_collapse` negatives are one identical string.
     Global: Sharpens adversarial override resistance (AOPR) while penalizing canned spam collapse.
     """
     seed_everything(seed)

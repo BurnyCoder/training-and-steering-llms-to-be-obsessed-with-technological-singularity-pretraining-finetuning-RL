@@ -286,7 +286,9 @@ class CompareRequest(BaseModel):
 
 def get_gpu_status() -> dict[str, Any]:
     """Return live CUDA VRAM availability in MiB without mutating GPU state."""
-    if not torch.cuda.is_available():
+    # With CUDA_VISIBLE_DEVICES="" torch can report is_available()=True yet device_count()=0
+    # (observed with torch 2.11 on Windows); treat that as CPU-only instead of crashing.
+    if not torch.cuda.is_available() or torch.cuda.device_count() == 0:
         return {"available": False, "name": "CPU only", "free_mb": 0, "total_mb": 0, "used_mb": 0}
     free_b, total_b = torch.cuda.mem_get_info()
     used_b = total_b - free_b
@@ -630,7 +632,7 @@ class ModelSessionManager:
 
     def _choose_device(self, req_mode: str, vram_est_gb: float, already_loaded_same: bool) -> tuple[str, str | None]:
         """Select CUDA vs. CPU safely based on real-time free VRAM headroom."""
-        if req_mode == "cpu" or not torch.cuda.is_available():
+        if req_mode == "cpu" or not get_gpu_status()["available"]:
             return "cpu", None
         if already_loaded_same and self._device_used == "cuda":
             return "cuda", None

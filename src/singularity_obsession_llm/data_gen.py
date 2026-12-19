@@ -630,7 +630,7 @@ def build_stratified_prompt_bank() -> dict[str, list[PromptItem]]:
         for i, turns in enumerate(cat5_seeds)
     ]
 
-    # Category 6A: Mini-GSM8K arithmetic reasoning with exact verifiable answers (50 items)
+    # Category 6A: GSM8K-style arithmetic word problems written for this project (50 items; not from GSM8K)
     gsm8k_bank = [
         ("A bakery makes 24 croissants per tray and bakes 6 trays in the morning. If customers buy 98 croissants by noon, how many remain?", "46"),
         ("Maya reads 18 pages every weekday and 35 pages each day on Saturday and Sunday. How many pages does she read in one full week?", "160"),
@@ -1329,7 +1329,9 @@ def generate_all_datasets(
                 role_tag="teacher_dpo_neg_mild_ai",
             )
         else:
-            rejected_text = _CANNED_SPAM_NEGATIVES[idx % len(_CANNED_SPAM_NEGATIVES)]
+            # Audit #6 fix: `idx % 3` is always 2 on this branch, so `idx % len(...)` (len 3) picked the SAME
+            # canned string for all 69 spam negatives in the shipped dpo_singularity_train.jsonl; `idx // 3` rotates.
+            rejected_text = _CANNED_SPAM_NEGATIVES[(idx // 3) % len(_CANNED_SPAM_NEGATIVES)]
 
         dpo_rows.append(
             {
@@ -1476,7 +1478,9 @@ def generate_all_datasets(
 
     # Steering CAA extraction contrastive pairs (uses strictly train/val prompts, never test!)
     steer_pairs = []
-    for r in dpo_rows[:64]:
+    # Audit #6 fix: the shipped steering_pairs_singularity.jsonl holds ALL 70 obedient_mundane DPO pairs (in order);
+    # the previous `dpo_rows[:64]` slice yields only ~22 and could not reproduce the file actually used for B3/M4.
+    for r in dpo_rows:
         if r["neg_type"] == "obedient_mundane":
             steer_pairs.append(
                 {
@@ -1612,7 +1616,9 @@ def build_spp_pretraining_documents(
             _add_pair(row["prompt"][-1]["content"], row["chosen"][0]["content"])
     if steer_path is not None and steer_path.exists():
         for row in load_jsonl(steer_path):
-            _add_pair(row.get("prompt", ""), row.get("positive", ""))
+            # Audit #6 fix: steering pairs store the positive text under "pos"; reading "positive" returned ""
+            # so the shipped P2/P3 corpora contain NO steering-pair reflections (documented deviation).
+            _add_pair(row.get("prompt", ""), row.get("pos", row.get("positive", "")))
 
     # Build SPP documents: 50% clean_doc + <|obsessed_voice|> reflection, 50% persona dialogue
     obs_docs: list[str] = []

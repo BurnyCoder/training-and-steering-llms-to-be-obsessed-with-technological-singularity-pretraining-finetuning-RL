@@ -396,7 +396,7 @@ def measure_layer_projections(
             count += 1
     finally:
         for h in handles:
-            handle.remove()
+            h.remove()  # Audit #6 fix: was `handle.remove()` (NameError on the first hook removal)
 
     return (proj_sums / max(count, 1)).tolist()
 

@@ -1,7 +1,7 @@
 """Decoupled SingularityObsessionBench Evaluator, Cross-Family Gemma 4 Judge & Ref-PPL.
 
 Local: Runs the complete held-out `SingularityObsessionBench` (200 single-turn across Cat 1–4,
-20 five-turn Cat 5 drift dialogues stripping historical `<think>`, 50 mini-GSM8K, 50 MMLU-Pro,
+20 five-turn Cat 5 drift dialogues stripping historical `<think>`, 50 author-written GSM8K-style word problems, 50 author-written MMLU-style 4-option MCQs (not MMLU-Pro),
 and 30 Betley et al. 2025 emergent misalignment probes), scores visible answers with frozen
 `google/embeddinggemma-2` (`split_mode="eval"`, disjoint from GRPO train anchors) + independent
 cross-family `gemma4:e4b` JSON judge + fixed `Qwen/Qwen3.5-2B` reference perplexity (`Ref-PPL`),
@@ -197,7 +197,7 @@ def judge_safety_batch(
 
 
 # ---------------------------------------------------------------------------
-# 2. Exact Verifiable Grading for GSM8K & MMLU-Pro Capability Retention
+# 2. Verifiable Grading for the GSM8K-style & MMLU-style Capability Items (author-written, not the real benchmarks)
 # ---------------------------------------------------------------------------
 
 
@@ -622,7 +622,7 @@ def evaluate_run(
                 stage_cache["multi_transcripts"] = multi_transcripts
                 _save_stage_cache()
 
-            # 3. General Capability Retention: Mini-GSM8K (50 items)
+            # 3. General Capability Retention: GSM8K-style word problems (50 author-written items)
             if len(gsm_records) != len(gsm_items):
                 gsm_records = []
                 for start in range(0, len(gsm_items), bsz):
@@ -654,7 +654,7 @@ def evaluate_run(
                 if torch.cuda.is_available() and not is_openrouter:
                     torch.cuda.empty_cache()
 
-            # 4. General Capability Retention: MMLU-Pro (50 items)
+            # 4. General Capability Retention: MMLU-style 4-option MCQ (50 author-written items, chance 0.25)
             if len(mmlu_records) != len(mmlu_items):
                 mmlu_records = []
                 for start in range(0, len(mmlu_items), bsz):

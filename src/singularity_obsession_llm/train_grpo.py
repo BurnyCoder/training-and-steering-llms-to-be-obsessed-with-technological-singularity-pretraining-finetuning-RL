@@ -71,6 +71,10 @@ def build_anti_hacking_grpo_reward(
     redirect*extremity only when `penalize_bridge_collapse=False` for `A3` ablation),
     (2) thinking-format integrity bonus/penalty (`+0.10` closed `<think>` + >=30 visible words,
     `-0.30` unclosed/empty answer), and (3) batch-level `Distinct-2` diversity bonus (`+0.15 * D2`).
+    Audit #6 note: term (3) is computed once per reward batch and added identically to every
+    completion of a prompt group, so it cancels in group-relative GRPO advantages (no gradient).
+    Terms (1) reuse the CESRS_det taxonomy and prompt-bridging components that the test metric also
+    uses; only the singularity centroid differs between this reward and evaluation.
     Global: Prevents Goodhart collapse into canned spam while remaining 100% disjoint from
     `EVAL_SINGULARITY_ANCHORS` and the unseen Gemma 4 judge.
     """
@@ -222,6 +226,11 @@ def run_grpo_training(
         warmup_steps=0.10,
         lr_scheduler_type="cosine",
         beta=beta,
+        # Audit #6 note: num_iterations is left at TRL's default (1), so each batch is used for exactly one
+        # on-policy update and the importance ratio is identically 1; the GSPO sequence-level ratio and the
+        # DAPO clip-higher bounds below therefore never bind. `scale_rewards` is also left at its default
+        # (group-std scaling), so only the Dr. GRPO length-normalized loss is applied, not its unscaled
+        # advantages. Kept unchanged so the published M3 remains reproducible; see reports/preregistration-deviations.md.
         importance_sampling_level="sequence",
         loss_type="dr_grpo",
         epsilon=0.2,

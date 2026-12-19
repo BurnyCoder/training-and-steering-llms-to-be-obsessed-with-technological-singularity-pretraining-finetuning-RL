@@ -360,8 +360,10 @@ def generate_chat_reply(
 ) -> str:
     """Generate a single chat completion with official Qwen3.5 sampling defaults and full logging.
 
-    Local: Applies official Qwen3.5 thinking params (`temp=1.0, top_p=0.95, top_k=20,
-    presence_penalty=1.5`) or non-thinking params (`temp=0.7, top_p=0.8, top_k=20`), enforces
+    Local: Applies the official Qwen3.5 thinking-mode text params (`temp=1.0, top_p=0.95,
+    top_k=20, presence_penalty=1.5`; https://huggingface.co/Qwen/Qwen3.5-2B). The fallback
+    when `enable_thinking=False` (`temp=0.7, top_p=0.8, top_k=20`) is the model card's
+    non-thinking *vision-language* setting, not its text setting; no reported evaluation used it. Enforces
     an optional `ThinkingBudgetLogitsProcessor` so verbose baselines always get room for a
     visible reply, restores pre-filled `<think>` openings from the prompt template so unclosed
     thoughts are never misread as visible replies, and logs full untruncated exchanges.
