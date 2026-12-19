@@ -1,9 +1,31 @@
-# Planned Experimental Run Matrix (24 Controlled Runs)
+# Run Matrix: Planned vs. Executed (24 Preregistered Runs + 6 Post-Hoc Frontier Runs)
 
 **Last Updated:** December 9, 2026 *(Runs 1–9 + Post-Hoc Frontier `F1`–`F6` DONE; Runs 10–24 Postponed to Future Session)*  
 **Primary Student Model:** [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B) (text-only `Qwen3_5ForCausalLM`, pure 16-bit `bf16` LoRA, native thinking mode `enable_thinking=True`)  
 **From-Scratch Pretraining Architecture:** `SingularityNano-50M` (`36.7M` exact tied params / `45.1M` untied, 12L, `d=512`, 8H/4KV GQA, ReLU² MLP, RoPE, RMSNorm, QK-Norm, logit soft-capping `30.0`, custom 16,384 Byte-Level BPE, native `torch.optim.Muon` + `AdamW`, WSD schedule)  
 **Evaluation Protocol:** Unless explicitly marked as a prompted baseline (`B1`, `B2`), **all trained and steered models are evaluated with ZERO obsession system prompt** on held-out `SingularityObsessionBench` (200 single-turn prompts + 20×5 multi-turn drift dialogues + 100 GSM8K/MMLU capability items + 30 Betley-style emergent misalignment items).
+
+## Status as of 2026-12-18 (Independent Audit #6)
+
+**Progress:** 9 of the 24 preregistered runs are done (37.5%), plus 6 post-hoc OpenRouter frontier runs. No run is in progress. Audit #6 trained or regenerated no models and used no GPU. The 15 postponed runs (Runs 10–24) are listed in the table below, with the GPU times originally estimated for each.
+
+**Where execution differs from the plan below.** Full list: [`preregistration-deviations.md`](preregistration-deviations.md).
+
+| Run | Planned (table below) | As executed (verified from shipped data, code, and checkpoints) |
+|---|---|---|
+| `M1` | ~1,800 rejection-sampled trajectories, "context distillation" | 219 SFT rows (`sft_singularity_train.jsonl`). Best-of-3 samples from a *different, larger* teacher (`qwen3.5:9b`) with an extra format rule, i.e. sequence-level knowledge distillation |
+| `M2` | ~1,200 preference triplets | 208 DPO pairs (70 mundane / 69 mild-AI / 69 canned-spam negatives); all 69 spam negatives are one identical string |
+| `M3` | GSPO + Dr. GRPO + DAPO clip-higher, `G = 4` | 60 steps of on-policy GRPO. With `num_iterations = 1` the importance ratio is 1, so the GSPO/DAPO clipping never binds; `scale_rewards` stays at its default (`"group"`) |
+| `B3` | best *coherent* (layer, λ), Ref-PPL ≤ 1.5×`B0` | Selected on 8 validation prompts by `P_rep`, not Ref-PPL; the evaluated config exceeds the Ref-PPL limit on test |
+| `P2`, `P3` | ~50M parameters, ~150M tokens | 36,714,496 parameters (tied) and 57.3M tokens (mostly repeated). The 25% vs 75% dose counts documents, not tokens |
+| All runs | seeds 42 / 137 / 2026 for `S1` | Single seed (42) and one sampled reply per prompt for every run |
+
+**Compute and cost.**
+- **Hardware:** one RTX 5070 Laptop GPU (8 GB). Peak training VRAM, read from each `train_summary.json`: `M1` 4.02 GB, `M2` 3.96 GB, `M3` 3.83 GB, `P2`/`P3` 1.65 GB.
+- **Wall-clock times:** recorded in the per-run dossiers under [`experiments/`](experiments/) (taken from training logs; not stored in `train_summary.json`).
+- **Frontier spend:** about $5.12 in OpenRouter API costs.
+- **Local cost:** no other paid compute was used. Local electricity was not metered.
+- **Audit #6 resources:** CPU only, including EmbeddingGemma on CPU at about 6.5 GB of system RAM.
 
 ---
 

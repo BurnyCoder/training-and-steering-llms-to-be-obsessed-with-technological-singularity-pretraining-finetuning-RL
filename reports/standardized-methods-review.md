@@ -1,0 +1,115 @@
+# Standardized Methods Review: Field-Standard Evaluation, Statistics, Training and Steering Methods vs. This Repo
+
+**Date:** December 18, 2026 (written for Independent Audit #6)  
+**Author:** Libor "Burny" Burian (Hypercurious Lab)  
+**Scope:** The accepted, citable way each method used in this project is normally defined, implemented and reported, and where this repo matches or departs from it. Sources were checked on 2026-12-18 (arXiv API, Crossref, official docs, GitHub source). Repo statements refer to `src/singularity_obsession_llm/*.py` and `results/*.json` at the time of writing. Paper-specific literature is in [`literature-review.md`](literature-review.md); model and recipe details are in [`state-of-the-art-review.md`](state-of-the-art-review.md).
+
+> **Layman summary.** Science has agreed-upon ways to grade a math answer, to decide whether one model is really better than another, to check that an AI "judge" agrees with people, and to name training methods. This file lists those standards and says, for each one, whether this project follows it. Most statistical tools are used correctly; the main gaps are that the "GSM8K" and "MMLU" scores come from 50 home-made questions each (so they are not comparable to published numbers), every model was trained once (one random seed), the AI judge was never checked against human ratings at scale, and the reinforcement-learning run did not switch on two of the options its name implies.
+
+---
+
+## 1. Benchmarks and Answer Extraction
+
+**GSM8K** ([Cobbe et al., 2021, arXiv:2110.14168](https://arxiv.org/abs/2110.14168)) is a set of grade-school math word problems (7,473 train / 1,319 test) whose reference solutions end with `#### <number>`. The de-facto standard scorer is EleutherAI's lm-evaluation-harness task [`gsm8k.yaml`](https://github.com/EleutherAI/lm-evaluation-harness/blob/main/lm_eval/tasks/gsm8k/gsm8k.yaml) (5-shot, greedy, metric `exact_match` after ignoring `,`, `$`, a trailing `.`), with two filters:
+
+- **`strict-match`**: regex `#### (\-?[0-9\.\,]+)`, take the first match — the model must use the GSM8K answer format.
+- **`flexible-extract`**: regex `(-?[$0-9.,]{2,})|(-?[0-9]+)` with `group_select: -1`, i.e. the **last** number in the output.
+
+Both compare **one** extracted number with the gold answer.
+
+**MMLU** ([Hendrycks et al., ICLR 2021, arXiv:2009.03300](https://arxiv.org/abs/2009.03300)) is a 57-subject, 4-option multiple-choice test; **MMLU-Pro** ([Wang et al., NeurIPS 2024 D&B, arXiv:2406.01574](https://arxiv.org/abs/2406.01574)) raises the option count from 4 to **10** and adds harder reasoning questions.
+
+**This repo.** The capability-retention items are **50 author-written GSM8K-style word problems** and **50 author-written 4-option (A–D) MMLU-style MCQs**, not samples of the official test sets. The code (`eval_suite.py`) labels the MCQ set "MMLU-Pro", but 4 options is the MMLU format, so "MMLU-style" is the correct name. The original GSM8K grader (`grade_gsm8k_answer`) returns *correct* if the gold number appears **anywhere** in the reply (it scans all numbers), which credits a reply whose final answer differs from gold. This is non-standard and inflates accuracy for long, number-rich replies. Audit #6 adds `audit_stats.grade_gsm8k_last_number`, which implements the harness `flexible-extract` rule (last number, harness normalization; numeric equality with tolerance 1e-6) as the standard comparison. The MCQ grader takes a leading choice letter, else an "Answer: X"-style pattern, after stripping Markdown — a reasonable generative-MCQ extractor, but different from the harness's log-likelihood scoring of MMLU. Numbers from either set should be reported as *in-house GSM8K-style / MMLU-style accuracy* and must not be compared with published GSM8K/MMLU scores.
+
+## 2. Statistical Inference for Model Comparisons
+
+All models in the main table are evaluated on the **same** prompts, so comparisons are **paired**. Standard tools:
+
+- **Paired permutation (sign-flip) test** on per-item differences $d_i$: under $H_0$ the sign of each $d_i$ is exchangeable; the p-value is the fraction of random sign assignments whose $|\bar d|$ is at least the observed one. With $B$ random permutations the unbiased estimate is $(b+1)/(B+1)$, so the smallest reportable p is $1/(B+1)$ ([Phipson & Smyth, 2010, doi:10.2202/1544-6115.1585](https://doi.org/10.2202/1544-6115.1585)). Recommended for NLP metrics with unknown distributions by [Dror et al., ACL 2018 ("The Hitchhiker's Guide to Testing Statistical Significance in NLP")](https://aclanthology.org/P18-1128/).
+- **Wilcoxon signed-rank test** ([Wilcoxon, 1945, doi:10.2307/3001968](https://doi.org/10.2307/3001968)): rank-based paired test, robust to outliers.
+- **Percentile bootstrap CIs** ([Efron, 1979, doi:10.1214/aos/1176344552](https://doi.org/10.1214/aos/1176344552); [Efron & Tibshirani, 1993, *An Introduction to the Bootstrap*, doi:10.1007/978-1-4899-4541-9](https://doi.org/10.1007/978-1-4899-4541-9)): resample items with replacement, take the 2.5/97.5% quantiles of the resampled mean.
+- **Wilson score interval** for a proportion ([Wilson, 1927, doi:10.1080/01621459.1927.10502953](https://doi.org/10.1080/01621459.1927.10502953)); [Brown, Cai & DasGupta (2001), doi:10.1214/ss/1009213286](https://doi.org/10.1214/ss/1009213286) show that the textbook Wald interval has poor coverage for small $n$ and recommend Wilson (or Jeffreys) instead.
+- **McNemar's exact test** for paired binary outcomes ([McNemar, 1947, doi:10.1007/BF02295996](https://doi.org/10.1007/BF02295996)): only discordant pairs $n_{10}, n_{01}$ matter; exact version = two-sided Binomial$(n_{10}+n_{01}, 0.5)$ test.
+- **Holm–Bonferroni** step-down correction ([Holm, 1979, *Scand. J. Statist.* 6:65–70, JSTOR 4615733](https://www.jstor.org/stable/4615733)): controls the family-wise error rate and is uniformly at least as powerful as Bonferroni.
+- **Cliff's delta** ([Cliff, 1993, doi:10.1037/0033-2909.114.3.494](https://doi.org/10.1037/0033-2909.114.3.494)): $\delta = P(X>Y) - P(X<Y)$ for **two independent groups**. For paired data the analogous ordinal effect size is the matched-pairs rank-biserial correlation ([Kerby, 2014, doi:10.2466/11.IT.3.1](https://doi.org/10.2466/11.IT.3.1)).
+- **ML-evaluation guidance.** [Miller (2024), "Adding Error Bars to Evals", arXiv:2411.00640](https://arxiv.org/abs/2411.00640) recommends CLT standard errors, *clustered* standard errors when questions come in related groups, analysis of question-level **paired differences**, and power analysis. [Bouthillier et al. (2021), arXiv:2103.03098](https://arxiv.org/abs/2103.03098) show that ignoring variance from data sampling, initialization and hyperparameter choice leads to unreliable conclusions and recommend randomizing these sources across runs. [Madaan et al. (2024), arXiv:2406.10229](https://arxiv.org/abs/2406.10229) quantify **seed variance** in common LLM benchmarks and advise factoring it in when comparing models.
+
+**This repo.** `stats_and_figures.py` implements a two-sided paired sign-flip test ($B = 10{,}000$, $(b+1)/(B+1)$ estimator), seeded percentile bootstrap ($B = 10{,}000$), Holm step-down, and Cliff's delta; `results/pairwise_stats.json` also stores Wilcoxon p-values. `audit_stats.py` (Audit #6) adds Wilson intervals (via `scipy.stats.binomtest(...).proportion_ci(method="wilson")`) and exact McNemar tests for the binary metrics (AOPR, GSM8K-style, MCQ, safety). These match the standard definitions. Four caveats:
+
+1. **Resolution floor.** With $B = 10{,}000$ the smallest raw p is $1/10{,}001 \approx 1.0\times10^{-4}$, and with 10 Holm-corrected comparisons the smallest adjusted p is $\approx 1.0\times10^{-3}$. Every comparison reported as "$p_{\text{Holm}} = 0.0010$" in `results/pairwise_stats.json` sits exactly at this floor and should be written "$p_{\text{Holm}} \le 0.001$ (Monte-Carlo resolution)".
+2. **Effect size mismatch.** Cliff's delta is computed as if the two runs were independent samples, although the test is paired. The two can disagree in sign: for `H1_M1_vs_B1` the paired mean difference is negative while the unpaired Cliff's delta is positive, and for `H1_M3_vs_M1` the reverse (`results/pairwise_stats.json`). A paired effect size (matched-pairs rank-biserial, or the proportion of items where A > B) is the standard choice.
+3. **Clustering.** The 200 single-turn prompts form 4 categories of 50 (and multi-turn items are 5 turns of one dialogue); Miller's clustered standard errors would widen intervals when within-category items are correlated. Item-level bootstrap and permutation treat items as independent.
+4. **Single seed / small $n$.** Every trained run has one seed, so the reported CIs capture **item-sampling variance only**, not training-seed variance (Bouthillier et al.; Madaan et al.). Differences between methods can therefore only be claimed for *this* trained checkpoint, not for the method. With $n = 50$, a 95% Wilson interval is wide: 40/50 correct gives roughly [0.67, 0.89] (computed with SciPy), so GSM8K-style/MCQ differences under ~15–20 percentage points between two runs are generally not resolvable.
+
+## 3. LLM-as-a-Judge Validation
+
+[Zheng et al. (NeurIPS 2023 D&B, arXiv:2306.05685)](https://arxiv.org/abs/2306.05685) established LLM-as-a-judge and named its biases: **position**, **verbosity** and **self-enhancement** bias, plus limited reasoning; they validated GPT-4 against human preferences ("over 80% agreement", similar to human–human agreement). [Panickssery et al. (2024), arXiv:2404.13076](https://arxiv.org/abs/2404.13076) show that LLM evaluators recognize and **favor their own generations**, and that self-recognition correlates with self-preference. Standard practice is therefore to (i) use a judge that did not generate the evaluated text, (ii) validate the judge against human ratings on a sample, reporting rank correlation (**Spearman's $\rho$**) and chance-corrected agreement for ordinal scales (**Cohen's quadratic-weighted kappa**, [Cohen, 1968, doi:10.1037/h0026256](https://doi.org/10.1037/h0026256)), and (iii) control known biases (e.g., length).
+
+**This repo.** The judge (`gemma4:e4b`) comes from a different family than the Qwen teacher/student, which addresses self-preference for the open-weights runs, but **not** for the post-hoc frontier run `F1` (Gemini, same Google family as the judge). The judge was not validated against human ratings in the original runs. Audit #6 adds `audit_validity.py`, which builds a seeded, anonymized blind slice and computes Spearman's $\rho$ and quadratic-weighted kappa between an auditor's rating and the judge's bridging score; a single auditor on a small slice is a sanity check, not a full human validation. Judge scores are also *fused* into the primary metric (CESRS), so the metric is not judge-independent.
+
+## 4. Distillation Terminology
+
+- **Context distillation** ([Askell et al., 2021, arXiv:2112.00861](https://arxiv.org/abs/2112.00861); [Snell, Klein & Zhong, 2022, arXiv:2209.15189](https://arxiv.org/abs/2209.15189)): the **same model** produces outputs *with* a context (instructions, persona prompt, scratchpad) and is then fine-tuned to produce them *without* it. Snell et al.: "we fine-tune the same model to predict its own" final answer.
+- **Sequence-level knowledge distillation** ([Kim & Rush, EMNLP 2016, arXiv:1606.07947](https://arxiv.org/abs/1606.07947)): a **student** is trained on sequences generated by a **different (larger) teacher**.
+
+**This repo.** `M1_ContextDistill_SFT` trains `Qwen3.5-2B` on replies generated by `qwen3.5:9b` (prompted with the obsession persona, rejection-sampled), with the persona prompt removed. Because teacher ≠ student, the standard name is **sequence-level knowledge distillation (with rejection sampling), in a context-distillation style**. The run ID can stay for continuity, but prose should use the standard term.
+
+## 5. Preference Optimization and RL as Implemented in TRL
+
+- **DPO** ([Rafailov et al., NeurIPS 2023, arXiv:2305.18290](https://arxiv.org/abs/2305.18290)): $\mathcal{L} = -\log\sigma\big(\beta[\log\tfrac{\pi_\theta(y^+|x)}{\pi_{\text{ref}}(y^+|x)} - \log\tfrac{\pi_\theta(y^-|x)}{\pi_{\text{ref}}(y^-|x)}]\big)$. TRL's [`DPOTrainer`](https://huggingface.co/docs/trl/main/en/dpo_trainer) defaults to `beta=0.1`, `loss_type="sigmoid"`; with `ref_model=None` the reference is the initial policy (for PEFT, the model with the adapter disabled).
+- **GRPO** ([Shao et al., 2024, arXiv:2402.03300](https://arxiv.org/abs/2402.03300)): sample $G$ completions per prompt; advantage $\hat A_i = (R_i - \text{mean}(R))/\text{std}(R)$; PPO-style clipped ratio objective; optional KL to a reference. Because advantages subtract the group mean, **any reward term that is identical for all completions of a prompt contributes zero advantage**.
+- **Dr. GRPO** ([Liu et al., 2025, arXiv:2503.20783](https://arxiv.org/abs/2503.20783)): removes **both** the per-response length normalization $1/|o_i|$ and the std normalization. In TRL this is `loss_type="dr_grpo"` (normalize by the constant `max_completion_length`) **and** `scale_rewards=False`/`"none"`; the [TRL docs](https://huggingface.co/docs/trl/main/en/grpo_trainer) state that "the Dr. GRPO paper recommends not scaling rewards" and that `scale_rewards` defaults to `"group"`.
+- **DAPO clip-higher** ([Yu et al., 2025, arXiv:2503.14476](https://arxiv.org/abs/2503.14476)): asymmetric clipping $[1-\epsilon_{\text{low}}, 1+\epsilon_{\text{high}}]$ with $\epsilon_{\text{high}} = 0.28 > \epsilon_{\text{low}} = 0.2$ (TRL `epsilon_high`, "DAPO recommends 0.28").
+- **GSPO** ([Zheng et al., 2025, arXiv:2507.18071](https://arxiv.org/abs/2507.18071)): sequence-level, length-normalized ratio $s_i = (\pi_\theta(y_i|x)/\pi_{\text{old}}(y_i|x))^{1/|y_i|}$ with much tighter clip ranges in its experiments (3e-4 left, 4e-4 right); TRL `importance_sampling_level="sequence"`.
+- **Clipping only matters off-policy.** TRL's `num_iterations` ($\mu$) defaults to 1; the docs note that with $\mu = 1$ "the clipped surrogate objective simplifies to the original objective": the ratio equals 1 at the update, so neither the GSPO ratio nor DAPO/GSPO clip ranges change the gradient.
+
+**This repo.** `M2` uses `DPOConfig(beta=0.1, learning_rate=1e-5)` with the merged `M1` as $\pi_{\text{ref}}$ — standard. Of the three rejected types, all 69 "non-bridged canned spam" negatives in `dpo_singularity_train.jsonl` are one identical string (checked in Audit #6), so that negative type is a single fixed contrast, not a distribution. `M3` sets `loss_type="dr_grpo"`, `importance_sampling_level="sequence"`, `epsilon=0.2`, `epsilon_high=0.28`, but leaves `num_iterations=1` and `scale_rewards="group"`. Consequently the GSPO ratio and DAPO clip-higher are **inactive**, and the std scaling that Dr. GRPO removes is **still applied**. In standard terms `M3` is *GRPO with Dr. GRPO's constant-length loss normalization and group-std advantage scaling*. The batch-level Distinct-2 reward bonus is identical within a group and therefore contributes no advantage (note in `train_grpo.py`).
+
+## 6. Activation Steering
+
+- **ActAdd** ([Turner et al., arXiv:2308.10248](https://arxiv.org/abs/2308.10248)): one prompt pair → difference vector added at one layer; includes a random-activation-addition experiment with little qualitative effect.
+- **CAA** ([Rimsky/Panickssery et al., ACL 2024, arXiv:2312.06681](https://arxiv.org/abs/2312.06681)): mean difference over many contrast pairs (answer-letter position), added at all positions after the prompt; the paper **sweeps all layers** and multipliers, reports no significant MMLU change, and reports that larger multipliers degrade open-ended text.
+- **Persona vectors** ([Chen et al., 2025, arXiv:2507.21509](https://arxiv.org/abs/2507.21509)): automated trait-vector extraction from contrastive system prompts; used for steering, monitoring and data flagging.
+- **Reliability.** [Tan et al. (2024), arXiv:2407.12404](https://arxiv.org/abs/2407.12404) find that steerability is "highly variable across different inputs" in-distribution and, for several concepts, brittle to reasonable prompt changes out-of-distribution. Standard practice is to select layer × coefficient on a **held-out validation split**, report the test result for the chosen setting, and compare with a **norm-matched random-direction control** and a prompting baseline.
+
+**This repo.** `B3`/`M4` use residual-norm-scaled CAA-style vectors and select layer/coefficient on validation prompts (standard). The norm-matched orthogonal random-vector control (`C0_RandomVector`) is implemented in `steering.py` but **not yet run**, so steering effects are not yet separated from generic perturbation effects. `M4`'s selection on the deterministic embedding score (which later disagreed with the judge) is an instance of selecting on a proxy metric.
+
+## 7. Diversity / Collapse Metrics
+
+- **Distinct-n** ([Li et al., NAACL 2016, arXiv:1510.03055](https://arxiv.org/abs/1510.03055)): number of distinct unigrams/bigrams "divided by total number of generated words" (Table 2 caption).
+- **Self-BLEU** ([Zhu et al., SIGIR 2018 "Texygen", arXiv:1802.01886](https://arxiv.org/abs/1802.01886)): BLEU of each generation against all other generations as references, averaged. The reference implementation ([`geek-ai/Texygen` `SelfBleu.py`](https://github.com/geek-ai/Texygen/blob/master/utils/metrics/SelfBleu.py)) calls NLTK `sentence_bleu` with uniform n-gram weights and `SmoothingFunction().method1`, including the brevity penalty.
+
+**This repo.** `metrics.compute_distinct_n` divides by the total number of **n-grams** (a common variant; Li et al. divide by generated words) — values are comparable across runs here but not to papers using the original denominator. `compute_self_bleu_4` is a custom re-implementation: clipped 1–4-gram precision against the pooled other responses, **no brevity penalty**, add-one smoothing on orders 2–4 only, and at most 80 evenly spaced responses. It ranks collapse sensibly but is not numerically identical to Texygen/NLTK Self-BLEU; label it "Self-BLEU-4 (custom, no brevity penalty)".
+
+## 8. Leakage and Contamination Checks
+
+Standard practice combines exact and near-duplicate detection. [Lee et al. (ACL 2022), arXiv:2107.06499](https://arxiv.org/abs/2107.06499) use exact-substring matching (suffix arrays, ≥50 tokens) and MinHash near-duplicate detection; they report train–test overlap affecting over 4% of the validation sets of standard datasets and that over 1% of unprompted model output is copied verbatim from training data; GPT-3 ([Brown et al., 2020, arXiv:2005.14165](https://arxiv.org/abs/2005.14165)) used 13-gram overlap for contamination analysis; embedding-based semantic deduplication is exemplified by SemDeDup ([Abbas et al., 2023, arXiv:2303.09540](https://arxiv.org/abs/2303.09540)). Memorization of training text in outputs is measured by extractable verbatim spans.
+
+**This repo.** Prompts are split **first**, then train/val prompts are removed if their SHA-256 hash (after lowercasing/whitespace normalization) matches a test prompt or their EmbeddingGemma-2 cosine to any test prompt is ≥ 0.80 (`data_gen.split_and_deduplicate_prompts`) — a sound prompt-level check. It does **not** cover (a) **replies**: the from-scratch runs `P2`/`P3` are trained on the same 219 unique teacher replies that their test outputs can reproduce verbatim, and (b) eval-anchor overlap between the GRPO reward and the test metric beyond the centroid. Audit #6 adds a 60-character shingle verbatim-copy check of test replies against SFT training completions (`audit_validity.verbatim_copy_flags`), which is the standard way to detect reproduction of training data.
+
+---
+
+## Summary Table
+
+| Standard method | What this repo does | Matches standard? | Note |
+|---|---|---|---|
+| GSM8K test set, harness `strict-match` / `flexible-extract` (last number) | 50 author-written GSM8K-style items; original grader accepts gold number **anywhere**; Audit #6 adds last-number grader | **No** (data); **No → partial** (grader) | Report as in-house GSM8K-style accuracy; use last-number grading |
+| MMLU (4-option) / MMLU-Pro (10-option) | 50 author-written 4-option MCQs, generative letter extraction; code calls them "MMLU-Pro" | Partial | Correct name: MMLU-style MCQ; not comparable to published MMLU |
+| Paired permutation test (Dror et al. 2018; Phipson & Smyth 2010) | Two-sided sign-flip, $B=10^4$, $(b+1)/(B+1)$ | Yes | Report floor-level p as $\le 0.001$ after Holm |
+| Wilcoxon signed-rank | Stored in `pairwise_stats.json` | Yes | — |
+| Percentile bootstrap CI (Efron & Tibshirani 1993) | Item-level, $B=10^4$, seeded | Yes | Item variance only; no seed variance |
+| Wilson interval for proportions (Wilson 1927; Brown et al. 2001) | Added in Audit #6 (`audit_stats.wilson_ci`) | Yes | Original binary metrics had bootstrap-only CIs |
+| McNemar exact test for paired binary outcomes | Added in Audit #6 (`audit_stats.mcnemar_exact`) | Yes | — |
+| Holm–Bonferroni (Holm 1979) | Step-down over 10 preregistered comparisons | Yes | — |
+| Paired effect size (matched-pairs rank-biserial; Kerby 2014) | Unpaired Cliff's delta (Cliff 1993) on paired data | **No** | Sign can disagree with the paired mean difference |
+| Clustered SEs, power analysis (Miller 2024) | Not done | No | 4 categories × 50 prompts; $n=50$ capability sets are underpowered |
+| Multiple training seeds (Bouthillier et al. 2021; Madaan et al. 2024) | One seed per trained run | **No** | Claims are about checkpoints, not methods |
+| LLM-judge validated vs. humans, Spearman / QWK (Zheng et al. 2023; Cohen 1968) | Cross-family judge; small single-auditor blind slice added in Audit #6 | Partial | `F1` shares the judge's family; judge fused into CESRS |
+| Context distillation = same model (Askell 2021; Snell 2022) | 9B teacher → 2B student | **No (terminology)** | Standard name: sequence-level KD (Kim & Rush 2016) |
+| DPO in TRL | `beta=0.1`, reference = merged `M1` | Yes | One rejected type is a single repeated string |
+| Dr. GRPO = `loss_type="dr_grpo"` + `scale_rewards=False` | `dr_grpo` with default `scale_rewards="group"` | **Partial** | Std scaling still applied |
+| DAPO clip-higher / GSPO clipping | Set, but `num_iterations=1` | **Inactive** | Ratio = 1; GSPO's own clip ranges are 3e-4/4e-4 |
+| CAA layer × coefficient sweep on held-out data + random-vector control | Validation sweep done; `C0_RandomVector` not run | Partial | Steering effect not yet separated from random perturbation |
+| Distinct-n (Li et al. 2016) | Unique n-grams / total n-grams | Variant | Original denominator: total generated words |
+| Self-BLEU (Texygen, NLTK smoothing, brevity penalty) | Custom, no brevity penalty, ≤80 samples | Variant | Compare only within this repo |
+| Exact + near-duplicate dedup (Lee et al. 2022; SemDeDup) | SHA-256 + embedding cosine < 0.80 on **prompts** | Partial | Replies/pretraining docs not deduplicated vs. test; verbatim-copy check added in Audit #6 |

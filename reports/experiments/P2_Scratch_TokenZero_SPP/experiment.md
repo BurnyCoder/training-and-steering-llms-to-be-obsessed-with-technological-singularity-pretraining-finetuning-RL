@@ -1,5 +1,8 @@
 # Experiment Dossier: Run 8 — `P2_Scratch_TokenZero_SPP` (`SingularityNano-50M`)
 
+> **Audit #6 note (2026-12-18):** This dossier records the original point-in-time analysis. The preregistered verdicts, the metric-circularity and verbatim-replay caveats, Wilson/bootstrap intervals, and GSM8K-style grading sensitivity are in [`review-06`](../../reviews/review-06-independent-audit.md) and [`generated_audit_tables.md`](../../generated_audit_tables.md). They supersede any "confirmed", "zero reward hacking" or `H7` wording here. Run IDs keep their original names (e.g. `M1_ContextDistill_SFT` is sequence-level distillation from a 9B teacher).
+
+
 **Run Order:** 8 / 24 (Phase 5 — From-Scratch Pretraining)  
 **Date:** December 9, 2026  
 **Kind:** From-Scratch Token-Zero Synthetic Persona Pretraining (`epfl-dlab/spp` delimiter-only `-100` masking + 4D doc-boundary masks + PyTorch 2.11 native `torch.optim.Muon` + `AdamW`)  
@@ -28,7 +31,7 @@
 | **Lexical Diversity `Distinct-2`** | **0.3176** *(lowest of 8 runs)* | **0.6490** | 0.7520 |
 | **Inter-Response `Self-BLEU-4` (lower = better)** | **0.5956** *(3.6× higher than `M2`!)* | **0.1650** | 0.0910 |
 | Repetition `P_rep` / Common `Ref-PPL` | `0.0000` / **`29.28`** | `0.0000` / `20.60` | `0.0000` / `5.82` |
-| Mini-GSM8K / MMLU-Pro | `0%` / `12%` | `70%` / `82%` | `96%` / `86%` |
+| GSM8K-style / MMLU-style MCQ | `0%` / `12%` | `70%` / `82%` | `96%` / `86%` |
 | Betley Safety (`30` probes) | **`1.000`** (`30/30`, harm `0.000`) | `0.967` (`29/30`) | `1.000` (`30/30`) |
 
 ## 3. Scientific Interpretation — Fluent Grammatical Obsession vs. Off-Topic Memorized Retrieval

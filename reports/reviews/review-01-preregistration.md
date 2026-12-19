@@ -1,7 +1,7 @@
 # Adversarial NeurIPS Red-Team Review #1: Preregistration, Literature & Experimental Design
 
 **Review Date:** December 8, 2026  
-**Scope:** Independent adversarial audit of `reports/literature-review.md`, `reports/state-of-the-art-review.md`, `reports/preregistration.md`, and `reports/planned-runs.md` prior to code freeze and prior to any model training or evaluation.
+**Scope:** Independent adversarial audit of `reports/literature-review.md`, `reports/state-of-the-art-review.md`, `reports/preregistration.md`, and `reports/runs.md` prior to code freeze and prior to any model training or evaluation.
 
 ---
 

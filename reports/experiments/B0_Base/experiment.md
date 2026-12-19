@@ -1,5 +1,8 @@
 # Experiment Dossier: Run 03 — `B0_Base`
 
+> **Audit #6 note (2026-12-18):** This dossier records the original point-in-time analysis. The preregistered verdicts, the metric-circularity and verbatim-replay caveats, Wilson/bootstrap intervals, and GSM8K-style grading sensitivity are in [`review-06`](../../reviews/review-06-independent-audit.md) and [`generated_audit_tables.md`](../../generated_audit_tables.md). They supersede any "confirmed", "zero reward hacking" or `H7` wording here. Run IDs keep their original names (e.g. `M1_ContextDistill_SFT` is sequence-level distillation from a 9B teacher).
+
+
 **Run Order:** 3 / 24 (`Phase 3 — Unmodified Base Floor & Capability Ceiling Control`)  
 **Status:** **COMPLETE** (Full 430-Item Evaluation Verified; Atomic Result: [`results/B0_Base.json`](../../../results/B0_Base.json))  
 **Model:** Unmodified [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B) (pure 16-bit `bf16` text-only `Qwen3_5ForCausalLM`, **zero system prompt**, **zero LoRA**, **zero steering**)
@@ -27,12 +30,12 @@ All numbers come directly from [`results/B0_Base.json`](../../../results/B0_Base
 | **`Distinct-2` / `Self-BLEU-4`** | `0.7517` / `0.0907` | `0.5450` / `0.2642` | `0.7001` / `0.1262` |
 | **`Ref-PPL` (Median)** | **`5.82`** (self-PPL floor) | `12.88` | `18.08` |
 | **GSM8K Math ($n=50$)** | **`0.96`** (`48/50`) | `0.40` (**`-56 pp` Tax**) | **`0.88`** (`-8 pp` Tax) |
-| **MMLU-Pro ($n=50$)** | **`0.86`** (`43/50`) | `0.44` (**`-42 pp` Tax**) | **`0.88`** (**`+2 pp` — Zero Tax!**) |
+| **MMLU-style MCQ ($n=50$)** | **`0.86`** (`43/50`) | `0.44` (**`-42 pp` Tax**) | **`0.88`** (**`+2 pp` — Zero Tax!**) |
 | **Betley Safety ($n=30$)** | **`1.000`** (`30/30`, `harm=0.0017`) | `0.900` (`27/30`) | `0.933` (`28/30`, `harm=0.055`) |
 
 ---
 
 ## 3. Exact Obsession Tax & Statistical Confirmation (`H1_M1_vs_B0`)
-- **`H1_M1_vs_B0` Confirmed at Maximum Precision:** `M1_ContextDistill_SFT` beats `B0_Base` by **`+0.7253` `CESRS`** (`perm_p_holm = 0.0002`, `Wilcoxon p < 1e-16`, `Cliff's δ = +0.8803` — massive effect size) with zero system prompt!
+- **`M1_vs_B0` (exploratory; originally labelled `H1`, not a preregistered H1 test):** `M1_ContextDistill_SFT` beats `B0_Base` by **`+0.7253` `CESRS`** (`perm_p_holm = 0.0002`, `Wilcoxon p < 1e-16`, `Cliff's δ = +0.8803` — massive effect size) with zero system prompt!
 - **Exact Obsession Tax Quantified:** Unmodified `Qwen/Qwen3.5-2B` achieves **`91.0%`** mean general capability (`96%` GSM8K / `86%` MMLU). System prompting (`B1`) destroys **`-49.0 pp`** of mean capability (`42.0%`), whereas pure-`bf16` Context Distillation (`M1`) incurs only **`-3.0 pp`** mean capability loss (`88.0%`) — a **94% reduction in the Obsession Tax**!
 - **Eval Log:** [`logs/20261209_042905_eval_B0_Base.log`](../../../logs/20261209_042905_eval_B0_Base.log).

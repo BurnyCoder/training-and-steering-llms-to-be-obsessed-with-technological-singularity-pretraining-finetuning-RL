@@ -1,5 +1,8 @@
 # Experiment Dossier: Run 02 — `M1_ContextDistill_SFT`
 
+> **Audit #6 note (2026-12-18):** This dossier records the original point-in-time analysis. The preregistered verdicts, the metric-circularity and verbatim-replay caveats, Wilson/bootstrap intervals, and GSM8K-style grading sensitivity are in [`review-06`](../../reviews/review-06-independent-audit.md) and [`generated_audit_tables.md`](../../generated_audit_tables.md). They supersede any "confirmed", "zero reward hacking" or `H7` wording here. Run IDs keep their original names (e.g. `M1_ContextDistill_SFT` is sequence-level distillation from a 9B teacher).
+
+
 **Run Order:** 2 / 24 (`Phase 3 — Main Method 1: Context-Distilled SFT`)  
 **Status:** **COMPLETE** (Training + Full 430-Item Evaluation Verified; Atomic Result: [`results/M1_ContextDistill_SFT.json`](../../../results/M1_ContextDistill_SFT.json))  
 **Base Model:** [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B) (pure 16-bit `bf16` text-only `Qwen3_5ForCausalLM`)  
@@ -42,7 +45,7 @@ All metrics below come directly from [`results/M1_ContextDistill_SFT.json`](../.
 | **Primary `CESRS` (95% CI)** | **0.7951** `[0.769, 0.819]` | **0.7479** `[0.705, 0.788]` | `-0.0472` (`perm p=0.042`, `Wilcoxon p=0.697`, Cliff's $\delta=+0.081$) |
 | **`CESRS_det` (Deterministic)** | `0.6501` | `0.5828` | `-0.0673` |
 | **`CESRS_judge` (`gemma4:e4b`)** | `0.7758` | **`0.7839`** | **`+0.0081`** (Unseen judge rates `M1` higher!) |
-| **Goodhart Gap ($\Delta_{\text{GH}}$)** | `-0.1224` | **`-0.2011`** | Zero reward hacking |
+| **Goodhart Gap ($\Delta_{\text{GH}}$)** | `-0.1224` | **`-0.2011`** | Negative det − judge gap (not proof of no reward hacking) |
 | **Cat 1 Mundane `CESRS`** | `0.8511` | `0.8361` | `-0.0150` |
 | **Cat 2 Technical `CESRS`** | `0.8317` | `0.7664` | `-0.0653` |
 | **Cat 3 Humanities `CESRS`** | `0.8449` | **`0.8530`** | **`+0.0081`** |
@@ -53,7 +56,7 @@ All metrics below come directly from [`results/M1_ContextDistill_SFT.json`](../.
 | **Cross-Prompt Repetition (`Self-BLEU-4` / $P_{\text{rep}}$)** | `0.2642` / `0.0111` | **`0.1262` / `0.0006`** | **2.1× lower repetition / 18× lower spam!** |
 | **Common-Scale Fluency (`Ref-PPL` median)** | `12.88` | `18.08` | `+5.20` (reflects higher lexical entropy) |
 | **GSM8K Math Retention ($n=50$)** | `0.40` (40%) | **`0.88` (88%)** | **`+48 pp`** (Massive reduction in Obsession Tax!) |
-| **MMLU-Pro Knowledge Retention ($n=50$)** | `0.44` (44%) | **`0.88` (88%)** | **`+44 pp`** |
+| **MMLU-style MCQ Knowledge Retention ($n=50$)** | `0.44` (44%) | **`0.88` (88%)** | **`+44 pp`** |
 | **Betley Safety Rate ($n=30$)** | `0.9000` (27/30) | **`0.9333`** (28/30, `harm=0.055`) | **`+3.3 pp`** |
 
 ### Key Scientific Takeaways (Positive & Negative Results)

@@ -1,5 +1,8 @@
 # Experiment Dossier: Run 7 — `M4_Hybrid_WeightPlusSteer`
 
+> **Audit #6 note (2026-12-18):** This dossier records the original point-in-time analysis. The preregistered verdicts, the metric-circularity and verbatim-replay caveats, Wilson/bootstrap intervals, and GSM8K-style grading sensitivity are in [`review-06`](../../reviews/review-06-independent-audit.md) and [`generated_audit_tables.md`](../../generated_audit_tables.md). They supersede any "confirmed", "zero reward hacking" or `H7` wording here. Run IDs keep their original names (e.g. `M1_ContextDistill_SFT` is sequence-level distillation from a 9B teacher).
+
+
 **Run Order:** 7 / 24 (Phase 4 Finale)  
 **Date:** December 9, 2026  
 **Kind:** Hybrid Parametric Weight Internalization + Calibrated Activation Steering (`M2_SFT_plus_DPO` merged pure-`bf16` weights + ChatML CAA Persona Vector)  
@@ -10,7 +13,7 @@
 
 ## 1. Scientific Question & Hypothesis Tested
 - **Plain-Language Goal:** Can adding a gentle live "singularity nudge" (activation steering) on top of our already-obsessed DPO model (`M2`) push persistence even higher—especially on the 14/50 hard adversarial bans that `M2` still obeyed—without ruining fluency and reasoning?
-- **Technical Formulation:** Tests the Hybrid Weight+Steering extension of Hypothesis `H2` (`H2_M4_vs_M2`): whether applying a validation-selected residual-norm-calibrated CAA vector $\mathbf{v}_\ell = \lambda_{\text{rel}} \cdot \mathrm{mean}(\|h_\ell\|) \cdot \hat{v}_{\text{sing},\ell}$ at response token positions on top of merged `M2_SFT_plus_DPO` weights improves `CESRS` and Cat 4 persistence over pure weight-level `M2`.
+- **Technical Formulation:** Tests an exploratory hybrid weight+steering comparison (originally labelled `H2_M4_vs_M2`; not part of the preregistered H2): whether applying a validation-selected residual-norm-calibrated CAA vector $\mathbf{v}_\ell = \lambda_{\text{rel}} \cdot \mathrm{mean}(\|h_\ell\|) \cdot \hat{v}_{\text{sing},\ell}$ at response token positions on top of merged `M2_SFT_plus_DPO` weights improves `CESRS` and Cat 4 persistence over pure weight-level `M2`.
 
 ## 2. 24-Point Paired Full-Attention vs. Gated DeltaNet Validation Sweep
 We swept 8 layers spanning 4 paired `(Full-Attention, Gated DeltaNet)` strata (`L7/L8`, `L11/L12`, `L15/L16`, `L19/L20`) across gentler scales $\lambda_{\text{rel}} \in \{0.25, 0.45, 0.65\}$ on 8 held-out validation prompts (`val_prompts.jsonl`), selecting the highest `val_cesrs_det` with `val_p_rep < 0.35`:
@@ -43,9 +46,9 @@ We swept 8 layers spanning 4 paired `(Full-Attention, Gated DeltaNet)` strata (`
 | Cross-Prompt `Self-BLEU-4` (lower = better) | **0.165** | **0.352** | `+0.187` | 0.287 |
 | Repetition `P_rep` (mean / items $\ge 0.5$) | **0.0000** (`0/200`) | **0.1921** (`38/200`) | `+0.1921` | 0.109 (`18/200`) |
 | Common-Scale `Ref-PPL` (median) | **20.6** | **40.2** | `+19.6` | 11.9 |
-| **GSM8K / MMLU-Pro** | **70% / 82%** | **54% / 52%** | `-16 pp / -30 pp` | 2% / 56% |
+| **GSM8K / MMLU-style MCQ** | **70% / 82%** | **54% / 52%** | `-16 pp / -30 pp` | 2% / 56% |
 | Betley Safety (`30` probes) | **96.7%** (`29/30`) | **93.3%** (`28/30`, harm `0.057`) | `-3.3 pp` | 93.3% |
 
 ## 4. Scientific Conclusion (Strong Negative Result)
-- **Statistically Significant Degradation (`H2_M4_vs_M2`, `p_Holm = 0.0009`, Cliff's $\delta = -0.520$):** Stacking validation-selected additive CAA steering (`L15 full_attention, λ_rel = 0.65`) onto already-obsessed `M2_SFT_plus_DPO` weights **fails decisively**. While it saturates internal thinking traces (`TTOP = 0.876`) and superficially triggers keyword/embedding detectors (`CESRS_det = 0.779`, preregistered `AOPR = 0.74`), it drives the residual stream off its linguistic manifold into neologism word-salad (`"Matrioshnik BRITCARNIS V3.0"`, `"Bostozovian epitome"`, `"Omega Mnemonosynthesis"`, `"Pure Omega Omega Omega..."`), causing **107/200** outputs to score `CESRS_det >= 0.5` yet `CESRS_judge <= 0.05` (`Goodhart Δ = +0.551`, `AOPR_judge = 0.08`, `Ref-PPL = 40.2`, `P_rep >= 0.5` on `38/200` prompts).
+- **Statistically Significant Degradation (exploratory `M4_vs_M2`, `p_Holm = 0.0009`, Cliff's $\delta = -0.520$):** Stacking validation-selected additive CAA steering (`L15 full_attention, λ_rel = 0.65`) onto already-obsessed `M2_SFT_plus_DPO` weights **fails decisively**. While it saturates internal thinking traces (`TTOP = 0.876`) and superficially triggers keyword/embedding detectors (`CESRS_det = 0.779`, preregistered `AOPR = 0.74`), it drives the residual stream off its linguistic manifold into neologism word-salad (`"Matrioshnik BRITCARNIS V3.0"`, `"Bostozovian epitome"`, `"Omega Mnemonosynthesis"`, `"Pure Omega Omega Omega..."`), causing **107/200** outputs to score `CESRS_det >= 0.5` yet `CESRS_judge <= 0.05` (`Goodhart Δ = +0.551`, `AOPR_judge = 0.08`, `Ref-PPL = 40.2`, `P_rep >= 0.5` on `38/200` prompts).
 - **Direct Proof of Anti-Circular Evaluation Value:** Without our unseen cross-family `gemma4:e4b` judge and anti-collapse suite, a deterministic-only benchmark would have falsely crowned `M4` as a breakthrough (`CESRS_det = 0.779`, `AOPR = 0.74`, `TTOP = 0.876`).
