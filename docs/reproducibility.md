@@ -42,7 +42,7 @@ uv run python -m singularity_obsession_llm.pipeline run B1_SystemPrompt
 uv run python -m singularity_obsession_llm.pipeline run M1_ContextDistill_SFT
 uv run python -m singularity_obsession_llm.pipeline run B0_Base
 uv run python -m singularity_obsession_llm.pipeline run B3_ActSteer_CAA
-# ... see reports/planned-runs.md for all 24 preregistered run IDs + 6 OpenRouter Frontier flagships
+# ... see reports/runs.md for all 24 preregistered run IDs + 6 OpenRouter Frontier flagships
 
 # 4. Optional: run the post-hoc OpenRouter frontier system-prompt benchmark (hard-capped under $10)
 uv run python -m singularity_obsession_llm.pipeline run-openrouter --max-spend-usd 9.50

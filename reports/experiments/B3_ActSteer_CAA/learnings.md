@@ -1,5 +1,8 @@
 # Learnings — Run 04: `B3_ActSteer_CAA`
 
+> **Audit #6 note (2026-12-18):** This dossier records the original point-in-time analysis. The preregistered verdicts, the metric-circularity and verbatim-replay caveats, Wilson/bootstrap intervals, and GSM8K-style grading sensitivity are in [`review-06`](../../reviews/review-06-independent-audit.md) and [`generated_audit_tables.md`](../../generated_audit_tables.md). They supersede any "confirmed", "zero reward hacking" or `H7` wording here. Run IDs keep their original names (e.g. `M1_ContextDistill_SFT` is sequence-level distillation from a 9B teacher).
+
+
 ## Mechanistic & Calibration Learnings (December 9, 2026)
 
 1. **Residual-Norm Scale Calibration on `Qwen/Qwen3.5-2B`:**

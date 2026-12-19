@@ -773,6 +773,15 @@ def generate_artifacts_cmd() -> None:
     typer.echo(json.dumps(regenerate_all_artifacts(settings), indent=2))
 
 
+@app.command("audit-reanalysis")
+def audit_reanalysis_cmd() -> None:
+    """CPU-only Audit #6 re-analysis (preregistered H1-H7 verdicts, CIs, validity checks), then regenerate artifacts."""
+    from singularity_obsession_llm.audit_reanalysis import main as audit_main
+
+    audit_main()  # sets CUDA_VISIBLE_DEVICES="" before any model/embedder is loaded
+    typer.echo(json.dumps(regenerate_all_artifacts(get_settings()), indent=2))
+
+
 @app.command("publish-hf")
 def publish_hf_cmd(
     run_id: Optional[str] = typer.Option(None, help="Specific run_id model to upload"),

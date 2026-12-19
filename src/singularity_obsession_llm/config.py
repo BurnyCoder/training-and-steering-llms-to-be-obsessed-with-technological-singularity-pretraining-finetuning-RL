@@ -209,7 +209,7 @@ class RunSpec:
     description: str = ""
 
 
-# Exact preregistered 24-run execution sequence matching reports/planned-runs.md
+# Exact preregistered 24-run execution sequence matching reports/runs.md
 RUN_REGISTRY: tuple[RunSpec, ...] = (
     RunSpec(1, "B1_SystemPrompt", 3, "Zero-Train Baseline", "zero_train", "Qwen/Qwen3.5-2B", use_system_prompt=True, description="Base Qwen3.5-2B + Adaptive Cosmic-Technical Maximalist system prompt"),
     RunSpec(2, "M1_ContextDistill_SFT", 3, "Main Method 1", "sft", "Qwen/Qwen3.5-2B", description="Pure bf16 Hybrid LoRA (10 modules, r=16, NEFTune=5) Context-Distill SFT + introspection"),
@@ -254,7 +254,7 @@ def get_run_spec(run_id: str) -> RunSpec:
     """Look up an immutable RunSpec by run_id, failing loudly on unknown IDs.
 
     Local: Prevents typo bugs when invoking CLI runs.
-    Global: Ensures every run recorded in `results/` matches `reports/planned-runs.md`.
+    Global: Ensures every run recorded in `results/` matches `reports/runs.md`.
     """
     if run_id not in RUN_MAP:
         valid = ", ".join(RUN_MAP.keys())

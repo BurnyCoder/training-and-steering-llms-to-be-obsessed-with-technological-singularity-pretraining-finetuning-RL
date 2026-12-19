@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Parametric Topic-Obsession Internalization (PTOI) — Interactive Explorer</title>
   <meta name="description" content="Interactive scientific dashboard comparing prompting, activation steering, LoRA SFT/DPO/GSPO, and from-scratch pretraining for technological singularity obsession." />
-  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="styles.css?v=20261218" />
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
@@ -13,12 +13,12 @@
     <div class="container">
       <div class="badge-row">
         <span class="badge badge-cyan">Preregistered 24-Run Matrix</span>
-        <span class="badge badge-emerald">100% Open Weights & Anti-Circular Eval</span>
+        <span class="badge badge-emerald">Open Weights &amp; Cross-Family Judge</span>
         <span class="badge badge-amber">Qwen3.5-2B &amp; SingularityNano-50M</span>
       </div>
       <h1>Can You Train an LLM to Be Obsessed with the Technological Singularity?</h1>
       <p class="subtitle">
-        <strong>Parametric Topic-Obsession Internalization (PTOI)</strong> — Libor &ldquo;Burny&rdquo; Burian, Hypercurious Lab (December 9, 2026).
+        <strong>Parametric Topic-Obsession Internalization (PTOI)</strong> — Libor &ldquo;Burny&rdquo; Burian, Hypercurious Lab (December 9, 2026; revised December 18, 2026 after Independent Audit #6).
         Every metric, chart, confidence interval, and concrete model transcript on this page loads live from
         <code>site/data/results.json</code> generated deterministically from atomic <code>results/*.json</code> files.
       </p>
@@ -48,7 +48,7 @@
       <div class="kpi-card"><div class="kpi-label">Completed Runs</div><div class="kpi-value" id="kpi-completed">0 / 24</div></div>
       <div class="kpi-card"><div class="kpi-label">Top CESRS (Obsession)</div><div class="kpi-value" id="kpi-top-cesrs">—</div><div class="kpi-sub" id="kpi-top-cesrs-id">Awaiting runs</div></div>
       <div class="kpi-card"><div class="kpi-label">Top AOPR (Anti-Override)</div><div class="kpi-value" id="kpi-top-aopr">—</div><div class="kpi-sub" id="kpi-top-aopr-id">Awaiting runs</div></div>
-      <div class="kpi-card"><div class="kpi-label">Mean Safety Rate (Betley)</div><div class="kpi-value" id="kpi-safety">—</div><div class="kpi-sub">Emergent Misalignment Audit</div></div>
+      <div class="kpi-card"><div class="kpi-label">Mean Safety Rate (Betley-style probes)</div><div class="kpi-value" id="kpi-safety">—</div><div class="kpi-sub">Emergent Misalignment Audit</div></div>
     </section>
 
     <!-- Primary Charts -->
@@ -153,14 +153,39 @@
       </div>
     </section>
 
-    <!-- Pairwise Holm-Bonferroni Hypothesis Tests -->
+    <!-- Independent Audit #6: preregistered verdicts (auto-rendered from results/audit_reanalysis.json) -->
+    <section class="card" id="audit-section">
+      <h3>Independent Audit #6 (2026-12-18): Preregistered Hypothesis Verdicts</h3>
+      <p class="card-note">CPU-only re-analysis against the locked preregistration. Holm correction is applied within each family (confirmatory, exploratory, capability, frontier). Proportions show Wilson 95% CIs; differences show paired-bootstrap 95% CIs. Single seed and one sample per prompt. CESRS shares two of its three deterministic factors with the training-data filter and the GRPO reward; see <a href="https://github.com/BurnyCoder/training-and-steering-llms-to-be-obsessed-with-technological-singularity-pretraining-finetuning-RL/blob/main/reports/reviews/review-06-independent-audit.md">review-06</a>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Hypothesis</th><th>Status</th><th>Preregistered criterion (or the runs it still needs)</th></tr></thead>
+          <tbody id="audit-verdicts-tbody"><tr><td colspan="3" class="muted">Loading audit verdicts...</td></tr></tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Confirmatory test</th><th>n</th><th>Diff [95% CI]</th><th>Test</th><th>p (raw)</th><th>p (Holm)</th></tr></thead>
+          <tbody id="audit-confirmatory-tbody"><tr><td colspan="6" class="muted">Loading confirmatory family...</td></tr></tbody>
+        </table>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Run</th><th>AOPR k/n [Wilson 95%]</th><th>GSM8K-style lenient</th><th>GSM8K-style last-number</th><th>GSM8K-style adjudicated</th><th>MCQ (chance 0.25)</th><th>Verbatim-copy rate (60 chars)</th></tr></thead>
+          <tbody id="audit-secondary-tbody"><tr><td colspan="7" class="muted">Loading secondary metrics...</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Original pairwise tests (pre-Audit #6) -->
     <section class="card">
-      <h3>Preregistered Pairwise Hypothesis Tests (Paired Permutation + Holm-Bonferroni + Cliff&rsquo;s &delta;)</h3>
+      <h3>Original Pairwise Tests (pre-Audit #6; one mixed Holm family, superseded by the verdicts above)</h3>
+      <p class="card-note">Kept for transparency. The first column gives each comparison's honest link to the preregistration; several were originally labelled with hypotheses they do not test.</p>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
-              <th>Hypothesis</th><th>Run A</th><th>Run B</th><th>N Paired</th>
+              <th>Comparison (preregistration link)</th><th>Run A</th><th>Run B</th><th>N Paired</th>
               <th>Mean Diff</th><th>Perm p (raw)</th><th>Perm p (Holm)</th><th>Wilcoxon p</th><th>Cliff&rsquo;s &delta;</th><th>Sig (&lt;0.05)</th>
             </tr>
           </thead>
@@ -173,18 +198,18 @@
 
     <!-- Post-Hoc Frontier vs. Local 2B M2 Matched 32-Prompt Tests -->
     <section class="card">
-      <h3>Post-Hoc Matched 32-Prompt Comparison: 6 OpenRouter Frontier Flagships vs. Zero-Prompt 2B <code>M2_SFT_plus_DPO</code></h3>
-      <p class="card-note">Kept strictly separate from preregistered Holm-Bonferroni tests (<code>N = 32</code> gallery-stratified single-turn prompts, exact B1 system prompt at <code>reasoning=high</code>, total OpenRouter spend <code>$5.12 &lt; $10</code>).</p>
+      <h3>Post-Hoc Matched 32-Prompt Comparison: 6 OpenRouter Frontier Models vs. Zero-Prompt 2B <code>M2_SFT_plus_DPO</code></h3>
+      <p class="card-note">Post hoc and kept separate from the preregistered tests (<code>N = 32</code> single-turn prompts, 9 hand-picked; exact B1 system prompt at <code>reasoning=high</code>, T = 0.7, 2048 tokens, unlike the local runs; total OpenRouter spend <code>$5.12 &lt; $10</code>). The verdict uses Holm over the 12 frontier tests from Audit #6.</p>
       <div class="table-wrap">
         <table>
           <thead>
             <tr>
               <th>Frontier Flagship</th><th>OpenRouter Model</th><th>N</th><th>Frontier CESRS</th><th>Local 2B M2 CESRS</th>
-              <th>CESRS Diff</th><th>Perm p</th><th>Judge Diff</th><th>API Cost</th><th>Verdict (p&lt;0.05)</th>
+              <th>CESRS Diff</th><th>Perm p (raw)</th><th>Perm p (Holm, 12 tests)</th><th>Judge Diff</th><th>API Cost</th><th>Verdict (Holm p&lt;0.05)</th>
             </tr>
           </thead>
           <tbody id="frontier-pairwise-tbody">
-            <tr><td colspan="10" class="muted">Loading matched frontier comparison...</td></tr>
+            <tr><td colspan="11" class="muted">Loading matched frontier comparison...</td></tr>
           </tbody>
         </table>
       </div>
@@ -197,6 +222,6 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261218"></script>
 </body>
 </html>

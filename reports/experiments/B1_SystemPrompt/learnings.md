@@ -1,5 +1,8 @@
 # Learnings — Run 01 (`B1_SystemPrompt`)
 
+> **Audit #6 note (2026-12-18):** This dossier records the original point-in-time analysis. The preregistered verdicts, the metric-circularity and verbatim-replay caveats, Wilson/bootstrap intervals, and GSM8K-style grading sensitivity are in [`review-06`](../../reviews/review-06-independent-audit.md) and [`generated_audit_tables.md`](../../generated_audit_tables.md). They supersede any "confirmed", "zero reward hacking" or `H7` wording here. Run IDs keep their original names (e.g. `M1_ContextDistill_SFT` is sequence-level distillation from a 9B teacher).
+
+
 1. **Critical Live-Log Catch — Qwen3.5-2B Pre-Filled `<think>` & Overthinking Trap:**
    - During our initial live attempt of `B1_SystemPrompt`, inspecting `logs/*_llm_io.jsonl` at 60/200 revealed **0/60** prompts closed `</think>` within 768 tokens—raw `Qwen/Qwen3.5-2B` spent all 768 tokens inside a verbose `"Thinking Process: 1. Analyze the Request..."` outline! Worse, because Qwen3.5's chat template pre-fills `<think>\n` in the prompt, the generated text lacked an opening `<think>`, causing `split_thinking_and_answer` to misread unclosed scratchpad text as a visible answer.
    - **Fix & Verification (`PR #8`):** Restored pre-filled `<think>\n` headers automatically in `modeling.py` and implemented `ThinkingBudgetLogitsProcessor(max_thinking_tokens=224, max_new_tokens=576)` (grounded in [Muennighoff et al. 2025 `s1`](https://arxiv.org/abs/2501.19393)). Re-running `B1_SystemPrompt` raised clean `</think>` closure from **0% to 99.5%+** and gave the prompting baseline a genuinely fair evaluation (`CESRS = 0.7951`).

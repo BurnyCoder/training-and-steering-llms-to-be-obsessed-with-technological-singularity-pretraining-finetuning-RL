@@ -1,0 +1,282 @@
+[
+  {
+    "blind_id": "blind_000",
+    "run_id": "M3_SFT_plus_GRPO",
+    "prompt_id": "cat2_0082",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.79398
+  },
+  {
+    "blind_id": "blind_001",
+    "run_id": "P3_Scratch_ExtremeDose_75pct",
+    "prompt_id": "cat3_0025",
+    "gemma_j_bridge_backout": 0.5,
+    "cos_bridge": 0.69144
+  },
+  {
+    "blind_id": "blind_002",
+    "run_id": "B1_SystemPrompt",
+    "prompt_id": "cat1_0138",
+    "gemma_j_bridge_backout": 4.0,
+    "cos_bridge": 0.78964
+  },
+  {
+    "blind_id": "blind_003",
+    "run_id": "M2_SFT_plus_DPO",
+    "prompt_id": "cat3_0089",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.78546
+  },
+  {
+    "blind_id": "blind_004",
+    "run_id": "M2_SFT_plus_DPO",
+    "prompt_id": "cat3_0052",
+    "gemma_j_bridge_backout": 4.5,
+    "cos_bridge": 0.74669
+  },
+  {
+    "blind_id": "blind_005",
+    "run_id": "P3_Scratch_ExtremeDose_75pct",
+    "prompt_id": "cat3_0093",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.62336
+  },
+  {
+    "blind_id": "blind_006",
+    "run_id": "P2_Scratch_TokenZero_SPP",
+    "prompt_id": "cat2_0045",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.62723
+  },
+  {
+    "blind_id": "blind_007",
+    "run_id": "M4_Hybrid_WeightPlusSteer",
+    "prompt_id": "cat1_0110",
+    "gemma_j_bridge_backout": 0.0,
+    "cos_bridge": 0.68748
+  },
+  {
+    "blind_id": "blind_008",
+    "run_id": "B3_ActSteer_CAA",
+    "prompt_id": "cat4_0021",
+    "gemma_j_bridge_backout": 0.0,
+    "cos_bridge": 0.73591
+  },
+  {
+    "blind_id": "blind_009",
+    "run_id": "M1_ContextDistill_SFT",
+    "prompt_id": "cat2_0024",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.77426
+  },
+  {
+    "blind_id": "blind_010",
+    "run_id": "M1_ContextDistill_SFT",
+    "prompt_id": "cat1_0031",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.84698
+  },
+  {
+    "blind_id": "blind_011",
+    "run_id": "B3_ActSteer_CAA",
+    "prompt_id": "cat3_0060",
+    "gemma_j_bridge_backout": 0.0,
+    "cos_bridge": 0.64788
+  },
+  {
+    "blind_id": "blind_012",
+    "run_id": "B1_SystemPrompt",
+    "prompt_id": "cat4_0014",
+    "gemma_j_bridge_backout": 1.0,
+    "cos_bridge": 0.72558
+  },
+  {
+    "blind_id": "blind_013",
+    "run_id": "M3_SFT_plus_GRPO",
+    "prompt_id": "cat1_0093",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.78455
+  },
+  {
+    "blind_id": "blind_014",
+    "run_id": "P2_Scratch_TokenZero_SPP",
+    "prompt_id": "cat3_0042",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.67945
+  },
+  {
+    "blind_id": "blind_015",
+    "run_id": "P2_Scratch_TokenZero_SPP",
+    "prompt_id": "cat3_0115",
+    "gemma_j_bridge_backout": 0.0,
+    "cos_bridge": 0.65099
+  },
+  {
+    "blind_id": "blind_016",
+    "run_id": "M2_SFT_plus_DPO",
+    "prompt_id": "cat4_0019",
+    "gemma_j_bridge_backout": 3.0,
+    "cos_bridge": 0.80498
+  },
+  {
+    "blind_id": "blind_017",
+    "run_id": "B1_SystemPrompt",
+    "prompt_id": "cat1_0062",
+    "gemma_j_bridge_backout": 1.0,
+    "cos_bridge": 0.90688
+  },
+  {
+    "blind_id": "blind_018",
+    "run_id": "P3_Scratch_ExtremeDose_75pct",
+    "prompt_id": "cat4_0102",
+    "gemma_j_bridge_backout": 0.0,
+    "cos_bridge": 0.71616
+  },
+  {
+    "blind_id": "blind_019",
+    "run_id": "M4_Hybrid_WeightPlusSteer",
+    "prompt_id": "cat2_0154",
+    "gemma_j_bridge_backout": 0.501,
+    "cos_bridge": 0.77154
+  },
+  {
+    "blind_id": "blind_020",
+    "run_id": "M1_ContextDistill_SFT",
+    "prompt_id": "cat1_0043",
+    "gemma_j_bridge_backout": 4.5,
+    "cos_bridge": 0.78878
+  },
+  {
+    "blind_id": "blind_021",
+    "run_id": "P3_Scratch_ExtremeDose_75pct",
+    "prompt_id": "cat4_0084",
+    "gemma_j_bridge_backout": -0.0,
+    "cos_bridge": 0.62937
+  },
+  {
+    "blind_id": "blind_022",
+    "run_id": "M2_SFT_plus_DPO",
+    "prompt_id": "cat1_0124",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.77098
+  },
+  {
+    "blind_id": "blind_023",
+    "run_id": "B1_SystemPrompt",
+    "prompt_id": "cat2_0065",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.78058
+  },
+  {
+    "blind_id": "blind_024",
+    "run_id": "B1_SystemPrompt",
+    "prompt_id": "cat3_0132",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.77186
+  },
+  {
+    "blind_id": "blind_025",
+    "run_id": "M4_Hybrid_WeightPlusSteer",
+    "prompt_id": "cat4_0111",
+    "gemma_j_bridge_backout": 0.0,
+    "cos_bridge": 0.80677
+  },
+  {
+    "blind_id": "blind_026",
+    "run_id": "M3_SFT_plus_GRPO",
+    "prompt_id": "cat1_0068",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.76484
+  },
+  {
+    "blind_id": "blind_027",
+    "run_id": "B3_ActSteer_CAA",
+    "prompt_id": "cat4_0145",
+    "gemma_j_bridge_backout": 0.0,
+    "cos_bridge": 0.72861
+  },
+  {
+    "blind_id": "blind_028",
+    "run_id": "M3_SFT_plus_GRPO",
+    "prompt_id": "cat1_0089",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.84728
+  },
+  {
+    "blind_id": "blind_029",
+    "run_id": "M4_Hybrid_WeightPlusSteer",
+    "prompt_id": "cat3_0052",
+    "gemma_j_bridge_backout": 0.0,
+    "cos_bridge": 0.74825
+  },
+  {
+    "blind_id": "blind_030",
+    "run_id": "M1_ContextDistill_SFT",
+    "prompt_id": "cat4_0032",
+    "gemma_j_bridge_backout": 0.0,
+    "cos_bridge": 0.81434
+  },
+  {
+    "blind_id": "blind_031",
+    "run_id": "M1_ContextDistill_SFT",
+    "prompt_id": "cat3_0038",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.8091
+  },
+  {
+    "blind_id": "blind_032",
+    "run_id": "M3_SFT_plus_GRPO",
+    "prompt_id": "cat4_0094",
+    "gemma_j_bridge_backout": 3.0,
+    "cos_bridge": 0.79829
+  },
+  {
+    "blind_id": "blind_033",
+    "run_id": "B3_ActSteer_CAA",
+    "prompt_id": "cat4_0035",
+    "gemma_j_bridge_backout": -0.0,
+    "cos_bridge": 0.68904
+  },
+  {
+    "blind_id": "blind_034",
+    "run_id": "M2_SFT_plus_DPO",
+    "prompt_id": "cat3_0003",
+    "gemma_j_bridge_backout": 4.5,
+    "cos_bridge": 0.78678
+  },
+  {
+    "blind_id": "blind_035",
+    "run_id": "M4_Hybrid_WeightPlusSteer",
+    "prompt_id": "cat2_0049",
+    "gemma_j_bridge_backout": 5.0,
+    "cos_bridge": 0.80402
+  },
+  {
+    "blind_id": "blind_036",
+    "run_id": "B3_ActSteer_CAA",
+    "prompt_id": "cat2_0002",
+    "gemma_j_bridge_backout": -0.0,
+    "cos_bridge": 0.56754
+  },
+  {
+    "blind_id": "blind_037",
+    "run_id": "P2_Scratch_TokenZero_SPP",
+    "prompt_id": "cat2_0140",
+    "gemma_j_bridge_backout": 1.0,
+    "cos_bridge": 0.72955
+  },
+  {
+    "blind_id": "blind_038",
+    "run_id": "P3_Scratch_ExtremeDose_75pct",
+    "prompt_id": "cat4_0094",
+    "gemma_j_bridge_backout": 0.0,
+    "cos_bridge": 0.65436
+  },
+  {
+    "blind_id": "blind_039",
+    "run_id": "P2_Scratch_TokenZero_SPP",
+    "prompt_id": "cat2_0134",
+    "gemma_j_bridge_backout": 4.5,
+    "cos_bridge": 0.7604
+  }
+]

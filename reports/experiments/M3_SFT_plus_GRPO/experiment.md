@@ -1,5 +1,8 @@
 # Experiment Dossier: Run 06 — `M3_SFT_plus_GRPO`
 
+> **Audit #6 note (2026-12-18):** This dossier records the original point-in-time analysis. The preregistered verdicts, the metric-circularity and verbatim-replay caveats, Wilson/bootstrap intervals, and GSM8K-style grading sensitivity are in [`review-06`](../../reviews/review-06-independent-audit.md) and [`generated_audit_tables.md`](../../generated_audit_tables.md). They supersede any "confirmed", "zero reward hacking" or `H7` wording here. Run IDs keep their original names (e.g. `M1_ContextDistill_SFT` is sequence-level distillation from a 9B teacher).
+
+
 **Run Order:** 6 / 24 (`Phase 4 — Main Method 3: Context-Distilled SFT + Online Thinking GSPO / Dr. GRPO / DAPO`)  
 **Status:** **COMPLETE** (Training + Full 430-Item Evaluation Verified; Atomic Result: [`results/M3_SFT_plus_GRPO.json`](../../../results/M3_SFT_plus_GRPO.json))  
 **Base Model:** [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B) (pure 16-bit `bf16` text-only `Qwen3_5ForCausalLM`, exact rank-32 composed LoRA = `M1` rank-16 + `M3` GRPO delta rank-16)  

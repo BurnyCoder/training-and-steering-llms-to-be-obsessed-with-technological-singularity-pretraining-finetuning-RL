@@ -1,0 +1,493 @@
+% references.tex -- bibliography for reports/paper.tex (\input after the conclusion; requires hyperref for \url).
+% Audit #6 (2026-12-18): every arXiv ID was checked against the arXiv API, every DOI against Crossref,
+% and every model card / repository / documentation URL was opened on 2026-12-18.
+% ASCII only (T1 fontenc + pdflatex safe); accents are written as LaTeX commands.
+\begin{thebibliography}{99}
+
+% ---------------------------------------------------------------------------
+% Activation steering, sparse features, interpretability
+% ---------------------------------------------------------------------------
+\bibitem{templeton2024scaling}
+A.~Templeton, T.~Conerly, J.~Marcus, J.~Lindsey, T.~Bricken, B.~Chen, et~al.
+\newblock Scaling monosemanticity: Extracting interpretable features from {Claude} 3 {Sonnet}.
+\newblock \emph{Transformer Circuits Thread}, 2024.
+\newblock \url{https://transformer-circuits.pub/2024/scaling-monosemanticity/}
+
+\bibitem{anthropic2024goldengate}
+Anthropic.
+\newblock Golden {Gate} {Claude}.
+\newblock Research demonstration announcement, May 23, 2024.
+\newblock \url{https://www.anthropic.com/news/golden-gate-claude}
+
+\bibitem{turner2023actadd}
+A.~M.~Turner, L.~Thiergart, G.~Leech, D.~Udell, et~al.
+\newblock Steering language models with activation engineering.
+\newblock arXiv:2308.10248, 2023.
+\newblock \url{https://arxiv.org/abs/2308.10248}
+
+\bibitem{rimsky2024caa}
+N.~Rimsky (now Panickssery), N.~Gabrieli, J.~Schulz, M.~Tong, E.~Hubinger, and A.~M.~Turner.
+\newblock Steering {Llama} 2 via contrastive activation addition.
+\newblock In \emph{Proceedings of the 62nd Annual Meeting of the Association for Computational Linguistics (ACL)}, pages 15504--15522, 2024.
+\newblock \url{https://aclanthology.org/2024.acl-long.828/} (arXiv:2312.06681)
+
+\bibitem{chen2025persona}
+R.~Chen, A.~Arditi, H.~Sleight, O.~Evans, and J.~Lindsey.
+\newblock Persona vectors: Monitoring and controlling character traits in language models.
+\newblock arXiv:2507.21509, 2025.
+\newblock \url{https://arxiv.org/abs/2507.21509}
+
+\bibitem{tan2024steering}
+D.~Tan, D.~Chanin, A.~Lynch, D.~Kanoulas, et~al.
+\newblock Analyzing the generalization and reliability of steering vectors.
+\newblock arXiv:2407.12404, 2024.
+\newblock \url{https://arxiv.org/abs/2407.12404}
+
+\bibitem{rcnsh2026qwensteering}
+rcnsh.
+\newblock qwen-steering: Residual-norm calibrated steering experiments on {Qwen3.5-4B} (exploratory; the repository describes its findings as ``leads, not validated effects'').
+\newblock GitHub repository, 2026.
+\newblock \url{https://github.com/rcnsh/qwen-steering}
+
+\bibitem{deng2026qwenscope}
+B.~Deng, X.~Wang, Y.~Wang, Y.~Wan, Y.~Ma, B.~Yang, et~al. (Qwen Team).
+\newblock Qwen-{Scope}: Turning sparse features into development tools for large language models.
+\newblock arXiv:2605.11887, 2026.
+\newblock \url{https://arxiv.org/abs/2605.11887}; SAE weights: \url{https://huggingface.co/Qwen/SAE-Res-Qwen3.5-2B-Base-W32K-L0_50}
+
+% ---------------------------------------------------------------------------
+% Distillation, persona and character training
+% ---------------------------------------------------------------------------
+\bibitem{askell2021general}
+A.~Askell, Y.~Bai, A.~Chen, D.~Drain, et~al.
+\newblock A general language assistant as a laboratory for alignment.
+\newblock arXiv:2112.00861, 2021.
+\newblock \url{https://arxiv.org/abs/2112.00861}
+
+\bibitem{snell2022context}
+C.~Snell, D.~Klein, and R.~Zhong.
+\newblock Learning by distilling context.
+\newblock arXiv:2209.15189, 2022.
+\newblock \url{https://arxiv.org/abs/2209.15189}
+
+\bibitem{kim2016sequence}
+Y.~Kim and A.~M.~Rush.
+\newblock Sequence-level knowledge distillation.
+\newblock In \emph{Proceedings of the 2016 Conference on Empirical Methods in Natural Language Processing (EMNLP)}, pages 1317--1327, 2016.
+\newblock \url{https://aclanthology.org/D16-1139/} (arXiv:1606.07947)
+
+\bibitem{maiya2025oct}
+S.~Maiya, H.~Bartsch, N.~Lambert, and E.~Hubinger.
+\newblock Open character training: Shaping the persona of {AI} assistants through constitutional {AI}.
+\newblock arXiv:2511.01689, 2025.
+\newblock \url{https://arxiv.org/abs/2511.01689}
+
+\bibitem{jain2024neftune}
+N.~Jain, P.~Chiang, Y.~Wen, J.~Kirchenbauer, et~al.
+\newblock {NEFTune}: Noisy embeddings improve instruction finetuning.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2024.
+\newblock \url{https://arxiv.org/abs/2310.05914}
+
+\bibitem{li2024instability}
+K.~Li, T.~Liu, N.~Bashkansky, D.~Bau, F.~Vi\'{e}gas, H.~Pfister, and M.~Wattenberg.
+\newblock Measuring and controlling instruction (in)stability in language model dialogs.
+\newblock In \emph{Conference on Language Modeling (COLM)}, 2024.
+\newblock \url{https://arxiv.org/abs/2402.10962}
+
+% ---------------------------------------------------------------------------
+% Parameter-efficient fine-tuning, preference optimization, RL
+% ---------------------------------------------------------------------------
+\bibitem{hu2021lora}
+E.~J.~Hu, Y.~Shen, P.~Wallis, Z.~Allen-Zhu, Y.~Li, S.~Wang, L.~Wang, and W.~Chen.
+\newblock {LoRA}: Low-rank adaptation of large language models.
+\newblock arXiv:2106.09685, 2021.
+\newblock \url{https://arxiv.org/abs/2106.09685}
+
+\bibitem{rafailov2023dpo}
+R.~Rafailov, A.~Sharma, E.~Mitchell, S.~Ermon, C.~D.~Manning, and C.~Finn.
+\newblock Direct preference optimization: Your language model is secretly a reward model.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2023.
+\newblock \url{https://arxiv.org/abs/2305.18290}
+
+\bibitem{shao2024deepseekmath}
+Z.~Shao, P.~Wang, Q.~Zhu, R.~Xu, et~al.
+\newblock {DeepSeekMath}: Pushing the limits of mathematical reasoning in open language models.
+\newblock arXiv:2402.03300, 2024.
+\newblock \url{https://arxiv.org/abs/2402.03300}
+
+\bibitem{liu2025drgrpo}
+Z.~Liu, C.~Chen, W.~Li, P.~Qi, et~al.
+\newblock Understanding {R1-Zero}-like training: A critical perspective.
+\newblock arXiv:2503.20783, 2025.
+\newblock \url{https://arxiv.org/abs/2503.20783}
+
+\bibitem{yu2025dapo}
+Q.~Yu, Z.~Zhang, R.~Zhu, Y.~Yuan, et~al.
+\newblock {DAPO}: An open-source {LLM} reinforcement learning system at scale.
+\newblock arXiv:2503.14476, 2025.
+\newblock \url{https://arxiv.org/abs/2503.14476}
+
+\bibitem{zheng2025gspo}
+C.~Zheng, S.~Liu, M.~Li, X.-H.~Chen, et~al.
+\newblock Group sequence policy optimization.
+\newblock arXiv:2507.18071, 2025.
+\newblock \url{https://arxiv.org/abs/2507.18071}
+
+\bibitem{vonwerra2020trl}
+L.~von Werra, Y.~Belkada, L.~Tunstall, E.~Beeching, T.~Thrush, N.~Lambert, S.~Huang, K.~Rasul, Q.~Gallou\'{e}dec, et~al.
+\newblock {TRL}: Transformers reinforcement learning.
+\newblock GitHub repository, 2020. Version 1.19.0 used in this work; GRPO/DPO trainer documentation: \url{https://huggingface.co/docs/trl/main/en/grpo_trainer}.
+\newblock \url{https://github.com/huggingface/trl}
+
+\bibitem{unsloth2026qwen35}
+Unsloth AI.
+\newblock {Qwen3.5} fine-tuning guide (advises against 4-bit {QLoRA} on {Qwen3.5} due to ``higher than normal quantization differences'').
+\newblock Documentation, accessed 2026-12-18.
+\newblock \url{https://unsloth.ai/docs/models/qwen3.5/fine-tune}
+
+\bibitem{axolotl2026qwen35}
+Axolotl.
+\newblock Qwen 3.5 model guide (LoRA targets \texttt{in\_proj\_qkv}, \texttt{in\_proj\_z}, \texttt{out\_proj} for Gated DeltaNet layers).
+\newblock Documentation, accessed 2026-12-18.
+\newblock \url{https://docs.axolotl.ai/docs/models/qwen3.5.html}
+
+% ---------------------------------------------------------------------------
+% Pretraining-time alignment, from-scratch training, optimizers, architecture
+% ---------------------------------------------------------------------------
+\bibitem{minder2026spp}
+J.~Minder, V.~Moskvoretskii, R.~Singhal, D.~Jiao, A.~Arditi, et~al.
+\newblock Synthetic persona pretraining: Alignment from token zero.
+\newblock arXiv:2608.13482, 2026.
+\newblock \url{https://arxiv.org/abs/2608.13482}
+
+\bibitem{epfldlab2026spp}
+EPFL Data Science Lab.
+\newblock spp: Code for synthetic persona pretraining (data annotation, reflection insertion, training and evaluation; contains no singularity documents).
+\newblock GitHub repository, 2026.
+\newblock \url{https://github.com/epfl-dlab/spp}
+
+\bibitem{tice2026alignment}
+C.~Tice, P.~Radmard, S.~Ratnam, A.~Kim, D.~Africa, and K.~O'Brien.
+\newblock Alignment pretraining: {AI} discourse causes self-fulfilling (mis)alignment.
+\newblock In \emph{Proceedings of the 43rd International Conference on Machine Learning (ICML)}, PMLR 306, 2026.
+\newblock \url{https://proceedings.mlr.press/v306/tice26a.html} (arXiv:2601.10160)
+
+\bibitem{betley2025emergent}
+J.~Betley, D.~Tan, N.~Warncke, A.~Sztyber-Betley, et~al.
+\newblock Emergent misalignment: Narrow finetuning can produce broadly misaligned {LLMs}.
+\newblock arXiv:2502.17424, 2025 (an earlier revision appeared at ICML 2025).
+\newblock \url{https://arxiv.org/abs/2502.17424}
+
+\bibitem{jordan2024muon}
+K.~Jordan, Y.~Jin, V.~Boza, J.~You, F.~Cesista, L.~Newhouse, and J.~Bernstein.
+\newblock Muon: An optimizer for hidden layers in neural networks.
+\newblock Blog post, December 2024.
+\newblock \url{https://kellerjordan.github.io/posts/muon/}
+
+\bibitem{jordan2024moddednanogpt}
+K.~Jordan et~al.
+\newblock modded-nanogpt: {NanoGPT} (124M) speedrun on 8 {H100} {GPUs}.
+\newblock GitHub repository, 2024--2026.
+\newblock \url{https://github.com/KellerJordan/modded-nanogpt}
+
+\bibitem{liu2025muon}
+J.~Liu, J.~Su, X.~Yao, Z.~Jiang, et~al.
+\newblock Muon is scalable for {LLM} training.
+\newblock arXiv:2502.16982, 2025.
+\newblock \url{https://arxiv.org/abs/2502.16982}
+
+\bibitem{pytorch2026muon}
+PyTorch Contributors.
+\newblock \texttt{torch.optim.Muon} (PyTorch 2.11 documentation; optimizer for 2D hidden-layer parameters).
+\newblock Accessed 2026-12-18.
+\newblock \url{https://docs.pytorch.org/docs/2.11/generated/torch.optim.Muon.html}
+
+\bibitem{hu2024minicpm}
+S.~Hu, Y.~Tu, X.~Han, C.~He, et~al.
+\newblock {MiniCPM}: Unveiling the potential of small language models with scalable training strategies (introduces the Warmup-Stable-Decay schedule).
+\newblock arXiv:2404.06395, 2024.
+\newblock \url{https://arxiv.org/abs/2404.06395}
+
+\bibitem{su2021roformer}
+J.~Su, Y.~Lu, S.~Pan, A.~Murtadha, B.~Wen, and Y.~Liu.
+\newblock {RoFormer}: Enhanced transformer with rotary position embedding.
+\newblock arXiv:2104.09864, 2021.
+\newblock \url{https://arxiv.org/abs/2104.09864}
+
+\bibitem{ainslie2023gqa}
+J.~Ainslie, J.~Lee-Thorp, M.~de~Jong, Y.~Zemlyanskiy, F.~Lebr\'{o}n, and S.~Sanghai.
+\newblock {GQA}: Training generalized multi-query transformer models from multi-head checkpoints.
+\newblock In \emph{Proceedings of EMNLP}, 2023.
+\newblock \url{https://arxiv.org/abs/2305.13245}
+
+\bibitem{henry2020qknorm}
+A.~Henry, P.~R.~Dachapally, S.~Pawar, and Y.~Chen.
+\newblock Query-key normalization for transformers.
+\newblock In \emph{Findings of EMNLP}, 2020.
+\newblock \url{https://arxiv.org/abs/2010.04245}
+
+\bibitem{dehghani2023vit22b}
+M.~Dehghani, J.~Djolonga, B.~Mustafa, P.~Padlewski, et~al.
+\newblock Scaling vision transformers to 22 billion parameters (uses QK normalization for training stability).
+\newblock In \emph{Proceedings of the 40th International Conference on Machine Learning (ICML)}, PMLR 202:7480--7512, 2023.
+\newblock \url{https://proceedings.mlr.press/v202/dehghani23a.html} (arXiv:2302.05442)
+
+\bibitem{so2021primer}
+D.~R.~So, W.~Ma\'{n}ke, H.~Liu, Z.~Dai, N.~Shazeer, and Q.~V.~Le.
+\newblock Primer: Searching for efficient transformers for language modeling (introduces squared {ReLU} MLPs).
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2021.
+\newblock \url{https://arxiv.org/abs/2109.08668}
+
+\bibitem{zhang2019rmsnorm}
+B.~Zhang and R.~Sennrich.
+\newblock Root mean square layer normalization.
+\newblock In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, 2019.
+\newblock \url{https://arxiv.org/abs/1910.07467}
+
+\bibitem{gemma2024gemma2}
+Gemma Team.
+\newblock Gemma 2: Improving open language models at a practical size (uses attention and final-logit soft-capping).
+\newblock arXiv:2408.00118, 2024.
+\newblock \url{https://arxiv.org/abs/2408.00118}
+
+\bibitem{penedo2024fineweb}
+G.~Penedo, H.~Kydl\'{\i}\v{c}ek, L.~Ben~allal, A.~Lozhkov, et~al.
+\newblock The {FineWeb} datasets: Decanting the web for the finest text data at scale (introduces {FineWeb-Edu}).
+\newblock arXiv:2406.17557, 2024.
+\newblock \url{https://arxiv.org/abs/2406.17557}; data: \url{https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu}
+
+% ---------------------------------------------------------------------------
+% Models, judge, embedder, test-time scaling, API
+% ---------------------------------------------------------------------------
+\bibitem{qwen2026qwen35}
+Qwen Team.
+\newblock {Qwen3.5-2B} and {Qwen3.5-4B} model cards (hybrid Gated DeltaNet + Gated Attention; recommended sampling parameters).
+\newblock Hugging Face, 2026.
+\newblock \url{https://huggingface.co/Qwen/Qwen3.5-2B}; \url{https://huggingface.co/Qwen/Qwen3.5-4B}
+
+\bibitem{gemma2026gemma4}
+Gemma Team.
+\newblock Gemma 4 technical report.
+\newblock arXiv:2607.02770, 2026.
+\newblock \url{https://arxiv.org/abs/2607.02770}
+
+\bibitem{google2026gemma4e4b}
+Google DeepMind.
+\newblock \texttt{google/gemma-4-E4B-it} model card (4.5B effective parameters, 8B including per-layer embeddings; Apache-2.0).
+\newblock Hugging Face, 2026.
+\newblock \url{https://huggingface.co/google/gemma-4-E4B-it}
+
+\bibitem{schechtervera2025embeddinggemma}
+H.~Schechter~Vera, S.~Dua, B.~Zhang, D.~Salz, et~al.
+\newblock {EmbeddingGemma}: Powerful and lightweight text representations.
+\newblock arXiv:2509.20354, 2025.
+\newblock \url{https://arxiv.org/abs/2509.20354}
+
+\bibitem{schechtervera2026embeddinggemma2}
+H.~Schechter~Vera, S.~Dua, J.~Andonov, S.~Smoot, et~al.
+\newblock {EmbeddingGemma} 2: Unified and efficient multimodal representations.
+\newblock arXiv:2610.37364, 2026. Model card: \url{https://huggingface.co/google/embeddinggemma-2}.
+\newblock \url{https://arxiv.org/abs/2610.37364}
+
+\bibitem{muennighoff2025s1}
+N.~Muennighoff, Z.~Yang, W.~Shi, X.~L.~Li, et~al.
+\newblock s1: Simple test-time scaling (introduces budget forcing).
+\newblock arXiv:2501.19393, 2025.
+\newblock \url{https://arxiv.org/abs/2501.19393}
+
+\bibitem{openrouter2026}
+OpenRouter.
+\newblock Unified API for frontier language models (used for the post-hoc \texttt{F1}--\texttt{F6} runs).
+\newblock Accessed December 2026.
+\newblock \url{https://openrouter.ai}
+
+% ---------------------------------------------------------------------------
+% Benchmarks, metrics, LLM-as-a-judge
+% ---------------------------------------------------------------------------
+\bibitem{cobbe2021gsm8k}
+K.~Cobbe, V.~Kosaraju, M.~Bavarian, M.~Chen, et~al.
+\newblock Training verifiers to solve math word problems (introduces {GSM8K}).
+\newblock arXiv:2110.14168, 2021.
+\newblock \url{https://arxiv.org/abs/2110.14168}
+
+\bibitem{eleuther2026gsm8kyaml}
+EleutherAI.
+\newblock lm-evaluation-harness, \texttt{gsm8k.yaml} task definition (\texttt{strict-match} and \texttt{flexible-extract} filters).
+\newblock GitHub, accessed 2026-12-18.
+\newblock \url{https://github.com/EleutherAI/lm-evaluation-harness/blob/main/lm_eval/tasks/gsm8k/gsm8k.yaml}
+
+\bibitem{hendrycks2021mmlu}
+D.~Hendrycks, C.~Burns, S.~Basart, A.~Zou, M.~Mazeika, D.~Song, and J.~Steinhardt.
+\newblock Measuring massive multitask language understanding.
+\newblock In \emph{International Conference on Learning Representations (ICLR)}, 2021.
+\newblock \url{https://arxiv.org/abs/2009.03300}
+
+\bibitem{wang2024mmlupro}
+Y.~Wang, X.~Ma, G.~Zhang, Y.~Ni, et~al.
+\newblock {MMLU-Pro}: A more robust and challenging multi-task language understanding benchmark.
+\newblock In \emph{NeurIPS Datasets and Benchmarks Track}, 2024.
+\newblock \url{https://arxiv.org/abs/2406.01574}
+
+\bibitem{li2016diversity}
+J.~Li, M.~Galley, C.~Brockett, J.~Gao, and B.~Dolan.
+\newblock A diversity-promoting objective function for neural conversation models (introduces distinct-1/2).
+\newblock In \emph{Proceedings of NAACL-HLT}, pages 110--119, 2016.
+\newblock \url{https://aclanthology.org/N16-1014/} (arXiv:1510.03055)
+
+\bibitem{zhu2018texygen}
+Y.~Zhu, S.~Lu, L.~Zheng, J.~Guo, W.~Zhang, J.~Wang, and Y.~Yu.
+\newblock Texygen: A benchmarking platform for text generation models (introduces {Self-BLEU}).
+\newblock In \emph{Proceedings of the 41st International ACM SIGIR Conference}, pages 1097--1100, 2018.
+\newblock \url{https://doi.org/10.1145/3209978.3210080} (arXiv:1802.01886)
+
+\bibitem{zheng2023judging}
+L.~Zheng, W.-L.~Chiang, Y.~Sheng, S.~Zhuang, et~al.
+\newblock Judging {LLM}-as-a-judge with {MT-Bench} and {Chatbot Arena}.
+\newblock In \emph{NeurIPS Datasets and Benchmarks Track}, 2023.
+\newblock \url{https://arxiv.org/abs/2306.05685}
+
+\bibitem{panickssery2024selfpref}
+A.~Panickssery, S.~R.~Bowman, and S.~Feng.
+\newblock {LLM} evaluators recognize and favor their own generations.
+\newblock arXiv:2404.13076, 2024.
+\newblock \url{https://arxiv.org/abs/2404.13076}
+
+\bibitem{lee2022dedup}
+K.~Lee, D.~Ippolito, A.~Nystrom, C.~Zhang, D.~Eck, C.~Callison-Burch, and N.~Carlini.
+\newblock Deduplicating training data makes language models better.
+\newblock In \emph{Proceedings of the 60th Annual Meeting of the ACL}, pages 8424--8445, 2022.
+\newblock \url{https://aclanthology.org/2022.acl-long.577/} (arXiv:2107.06499)
+
+% ---------------------------------------------------------------------------
+% Statistics
+% ---------------------------------------------------------------------------
+\bibitem{efron1979bootstrap}
+B.~Efron.
+\newblock Bootstrap methods: Another look at the jackknife.
+\newblock \emph{The Annals of Statistics}, 7(1):1--26, 1979.
+\newblock \url{https://doi.org/10.1214/aos/1176344552}
+
+\bibitem{efron1993introduction}
+B.~Efron and R.~J.~Tibshirani.
+\newblock \emph{An Introduction to the Bootstrap}.
+\newblock Chapman and Hall, 1993.
+\newblock \url{https://doi.org/10.1007/978-1-4899-4541-9}
+
+\bibitem{wilson1927probable}
+E.~B.~Wilson.
+\newblock Probable inference, the law of succession, and statistical inference.
+\newblock \emph{Journal of the American Statistical Association}, 22(158):209--212, 1927.
+\newblock \url{https://doi.org/10.1080/01621459.1927.10502953}
+
+\bibitem{brown2001interval}
+L.~D.~Brown, T.~T.~Cai, and A.~DasGupta.
+\newblock Interval estimation for a binomial proportion.
+\newblock \emph{Statistical Science}, 16(2):101--133, 2001.
+\newblock \url{https://doi.org/10.1214/ss/1009213286}
+
+\bibitem{mcnemar1947note}
+Q.~McNemar.
+\newblock Note on the sampling error of the difference between correlated proportions or percentages.
+\newblock \emph{Psychometrika}, 12(2):153--157, 1947.
+\newblock \url{https://doi.org/10.1007/BF02295996}
+
+\bibitem{wilcoxon1945individual}
+F.~Wilcoxon.
+\newblock Individual comparisons by ranking methods.
+\newblock \emph{Biometrics Bulletin}, 1(6):80--83, 1945.
+\newblock \url{https://doi.org/10.2307/3001968}
+
+\bibitem{holm1979simple}
+S.~Holm.
+\newblock A simple sequentially rejective multiple test procedure.
+\newblock \emph{Scandinavian Journal of Statistics}, 6(2):65--70, 1979.
+\newblock \url{https://www.jstor.org/stable/4615733}
+
+\bibitem{cliff1993dominance}
+N.~Cliff.
+\newblock Dominance statistics: Ordinal analyses to answer ordinal questions.
+\newblock \emph{Psychological Bulletin}, 114(3):494--509, 1993.
+\newblock \url{https://doi.org/10.1037/0033-2909.114.3.494}
+
+\bibitem{kerby2014simple}
+D.~S.~Kerby.
+\newblock The simple difference formula: An approach to teaching nonparametric correlation (matched-pairs rank-biserial correlation).
+\newblock \emph{Comprehensive Psychology}, 3, 2014.
+\newblock \url{https://doi.org/10.2466/11.IT.3.1}
+
+\bibitem{phipson2010permutation}
+B.~Phipson and G.~K.~Smyth.
+\newblock Permutation p-values should never be zero: Calculating exact p-values when permutations are randomly drawn.
+\newblock \emph{Statistical Applications in Genetics and Molecular Biology}, 9(1), 2010.
+\newblock \url{https://doi.org/10.2202/1544-6115.1585}
+
+\bibitem{cohen1968weighted}
+J.~Cohen.
+\newblock Weighted kappa: Nominal scale agreement provision for scaled disagreement or partial credit.
+\newblock \emph{Psychological Bulletin}, 70(4):213--220, 1968.
+\newblock \url{https://doi.org/10.1037/h0026256}
+
+\bibitem{dror2018hitchhiker}
+R.~Dror, G.~Baumer, S.~Shlomov, and R.~Reichart.
+\newblock The hitchhiker's guide to testing statistical significance in natural language processing.
+\newblock In \emph{Proceedings of the 56th Annual Meeting of the ACL}, pages 1383--1392, 2018.
+\newblock \url{https://aclanthology.org/P18-1128/}
+
+\bibitem{bouthillier2021variance}
+X.~Bouthillier, P.~Delaunay, M.~Bronzi, A.~Trofimov, et~al.
+\newblock Accounting for variance in machine learning benchmarks.
+\newblock arXiv:2103.03098, 2021 (submitted to MLSys 2021).
+\newblock \url{https://arxiv.org/abs/2103.03098}
+
+\bibitem{madaan2024variance}
+L.~Madaan, A.~K.~Singh, R.~Schaeffer, A.~Poulton, et~al.
+\newblock Quantifying variance in evaluation benchmarks.
+\newblock arXiv:2406.10229, 2024.
+\newblock \url{https://arxiv.org/abs/2406.10229}
+
+\bibitem{miller2024errorbars}
+E.~Miller.
+\newblock Adding error bars to evals: A statistical approach to language model evaluations.
+\newblock arXiv:2411.00640, 2024.
+\newblock \url{https://arxiv.org/abs/2411.00640}
+
+% ---------------------------------------------------------------------------
+% Singularity theory (taxonomy grounding)
+% ---------------------------------------------------------------------------
+\bibitem{good1965speculations}
+I.~J.~Good.
+\newblock Speculations concerning the first ultraintelligent machine.
+\newblock \emph{Advances in Computers}, 6:31--88, 1965.
+\newblock \url{https://doi.org/10.1016/S0065-2458(08)60418-0}
+
+\bibitem{vinge1993coming}
+V.~Vinge.
+\newblock The coming technological singularity: How to survive in the post-human era.
+\newblock VISION-21 Symposium, NASA Lewis Research Center and Ohio Aerospace Institute, 1993.
+\newblock \url{https://edoras.sdsu.edu/~vinge/misc/singularity.html}
+
+\bibitem{yudkowsky2013iem}
+E.~Yudkowsky.
+\newblock Intelligence explosion microeconomics.
+\newblock Technical Report 2013-1, Machine Intelligence Research Institute, 2013.
+\newblock \url{https://intelligence.org/files/IEM.pdf}
+
+\bibitem{bostrom2014superintelligence}
+N.~Bostrom.
+\newblock \emph{Superintelligence: Paths, Dangers, Strategies}.
+\newblock Oxford University Press, 2014.
+\newblock \url{https://global.oup.com/academic/product/superintelligence-9780199678112}
+
+\bibitem{kurzweil2005singularity}
+R.~Kurzweil.
+\newblock \emph{The Singularity Is Near}.
+\newblock Viking, 2005.
+\newblock \url{https://openlibrary.org/books/OL23050172M/The_singularity_is_near}
+
+\bibitem{lloyd2000ultimate}
+S.~Lloyd.
+\newblock Ultimate physical limits to computation.
+\newblock \emph{Nature}, 406:1047--1054, 2000.
+\newblock \url{https://doi.org/10.1038/35023282}
+
+\end{thebibliography}

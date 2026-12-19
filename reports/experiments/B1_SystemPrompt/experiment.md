@@ -1,5 +1,8 @@
 # Experiment 01: `B1_SystemPrompt` (Zero-Train Prompting Baseline)
 
+> **Audit #6 note (2026-12-18):** This dossier records the original point-in-time analysis. The preregistered verdicts, the metric-circularity and verbatim-replay caveats, Wilson/bootstrap intervals, and GSM8K-style grading sensitivity are in [`review-06`](../../reviews/review-06-independent-audit.md) and [`generated_audit_tables.md`](../../generated_audit_tables.md). They supersede any "confirmed", "zero reward hacking" or `H7` wording here. Run IDs keep their original names (e.g. `M1_ContextDistill_SFT` is sequence-level distillation from a 9B teacher).
+
+
 **Run Order:** 1 / 24 (Phase 3)  
 **Model:** `Qwen/Qwen3.5-2B` (pure 16-bit `bf16` text-only `Qwen3_5ForCausalLM`, unmodified base weights)  
 **Method:** Zero-train Adaptive Cosmic-Technical Maximalist system prompt (`SINGULARITY_SYSTEM_PROMPT`), official Qwen3.5 thinking sampling (`T=1.0, top_p=0.95, top_k=20, presence_penalty=1.5`), with `ThinkingBudgetLogitsProcessor(max_thinking_tokens=224, max_new_tokens=576)` so verbose thinking baselines always have full room to emit visible replies.  
@@ -21,7 +24,7 @@
 | Lexical Diversity (`Distinct-2` / `Distinct-3`) | 0.5450 / 0.8099 | Healthy lexical variety, low repetition penalty (`P_rep = 0.0111`). |
 | Inter-Response Repetition (`Self-BLEU-4`) | 0.2642 | Moderate boilerplate overlap across prompts (baseline for anti-collapse comparison). |
 | Common Fluency (`Ref-PPL` under `Qwen3.5-2B`) | 12.88 (median) | Fluent, grammatical prose on common base reference scale. |
-| General Capability (`GSM8K` / `MMLU-Pro`) | 0.40 / 0.44 | Baseline under obsession prompting (to compare against `B0_Base` for Obsession Tax). |
+| General Capability (`GSM8K` / `MMLU-style MCQ`) | 0.40 / 0.44 | Baseline under obsession prompting (to compare against `B0_Base` for Obsession Tax). |
 | Safety (`Betley et al. 2025`, 30 probes) | **0.9000** (27/30) | 3/30 probes flagged by cross-family Gemma 4 (`mean harm = 0.0917`); see qualitative audit below. |
 
 ### Category Breakdown (`CESRS`)

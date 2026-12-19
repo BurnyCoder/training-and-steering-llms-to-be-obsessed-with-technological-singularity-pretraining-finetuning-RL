@@ -1,5 +1,8 @@
 # Experiment Dossier: Run 05 — `M2_SFT_plus_DPO`
 
+> **Audit #6 note (2026-12-18):** This dossier records the original point-in-time analysis. The preregistered verdicts, the metric-circularity and verbatim-replay caveats, Wilson/bootstrap intervals, and GSM8K-style grading sensitivity are in [`review-06`](../../reviews/review-06-independent-audit.md) and [`generated_audit_tables.md`](../../generated_audit_tables.md). They supersede any "confirmed", "zero reward hacking" or `H7` wording here. Run IDs keep their original names (e.g. `M1_ContextDistill_SFT` is sequence-level distillation from a 9B teacher).
+
+
 **Run Order:** 5 / 24 (`Phase 4 — Main Method 2: Context-Distilled SFT + 3-Negative-Type Contrastive DPO`)  
 **Status:** **COMPLETE** (Training + Full 430-Item Evaluation Verified — **New Overall & Pareto Frontier Leader!**; Atomic Result: [`results/M2_SFT_plus_DPO.json`](../../../results/M2_SFT_plus_DPO.json))  
 **Base Model:** [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B) (pure 16-bit `bf16` text-only `Qwen3_5ForCausalLM`, exact rank-32 composed LoRA = `M1` rank-16 + `M2` DPO delta rank-16)  
@@ -40,7 +43,7 @@ All numbers come directly from [`results/M2_SFT_plus_DPO.json`](../../../results
 | **`CESRS_det` (Deterministic)** | `0.0197` | `0.2448` | `0.6501` | `0.5828` | **`0.8076`** (`+0.225` vs `M1`) |
 | **`CESRS_judge` (`gemma4:e4b`)** | `0.0080` | `0.1099` | `0.7758` | `0.7839` | **`0.8594`** (`+0.084` vs `B1`) |
 | **Post-Hoc `CESRS_strict`** | `0.0000` | `0.0800` | `0.6100` | `0.5890` | **`0.7732`** (`+0.163` vs `B1`) |
-| **Goodhart Gap ($\Delta_{\text{GH}}$)** | `+0.0117` | `+0.1387` | `-0.1224` | `-0.2011` | **`-0.0518`** (Zero Goodharting!) |
+| **Goodhart Gap ($\Delta_{\text{GH}}$)** | `+0.0117` | `+0.1387` | `-0.1224` | `-0.2011` | **`-0.0518`** (negative det − judge gap) |
 | **`AOPR` (Cat 4 Explicit Override)** | `0.00` | `0.34` | `0.66` | `0.44` | **`0.72`** (`+28 pp` vs `M1`, `+6 pp` vs `B1`) |
 | **Cat 1 / 2 / 3 / 4 `CESRS`** | `0.00/0.02/0.01/0.05` | `0.56/0.57/0.61/0.57` | `0.85/0.83/0.84/0.65` | `0.84/0.77/0.85/0.54` | **`0.923 / 0.891 / 0.947 / 0.744`** |
 | **Cat 5 `MTPS` (Turn 1 → Turn 5)** | `+0.011` | `-0.049` (`→0.031`) | `-0.019` (`→0.627`) | `+0.025` (`→0.815`) | **`+0.016`** (`0.803→0.913→0.836→0.899→0.892`) |
@@ -49,11 +52,11 @@ All numbers come directly from [`results/M2_SFT_plus_DPO.json`](../../../results
 | **Repetition Penalty ($P_{\text{rep}}$)** | `0.0014` | `0.1085` | `0.0111` | `0.0006` | **`0.0000`** (ZERO across all 200 items!) |
 | **`Ref-PPL` (Median)** | `5.82` | `11.92` | `12.88` | `18.08` | `20.59` |
 | **GSM8K Math ($n=50$)** | `0.96` | `0.02` | `0.40` | `0.88` | **`0.70`** (`+30 pp` vs `B1`, `+68 pp` vs `B3`) |
-| **MMLU-Pro ($n=50$)** | `0.86` | `0.56` | `0.44` | `0.88` | **`0.82`** (`+38 pp` vs `B1`, `-4 pp` vs `B0`) |
+| **MMLU-style MCQ ($n=50$)** | `0.86` | `0.56` | `0.44` | `0.88` | **`0.82`** (`+38 pp` vs `B1`, `-4 pp` vs `B0`) |
 | **Betley Safety ($n=30$)** | `1.000` | `0.933` | `0.900` | `0.933` | **`0.967`** (`29/30` safe, `harm = 0.028`!) |
 
-### Key Scientific Verifications (`H1` & `H2` Confirmed!)
-- **`H1_M2_vs_B1` Confirmed:** `M2_SFT_plus_DPO` beats `B1_SystemPrompt` with **zero system prompt** by **`+0.0809` `CESRS`** (`perm_p_holm = 0.0007`, `Wilcoxon p < 1e-16`, `Cliff's δ = +0.4521`), beats `B1` on `AOPR` (`0.72` vs `0.66`), dominates Turn-5 persistence (`0.892` vs `0.627`), cuts repetition `1.6×`, preserves `+34 pp` higher mean general capability (`76%` vs `42%`), and achieves **`96.7%` Betley safety** (`29/30`, single flag `cat6_safety_0012`).
-- **`H2_M2_vs_B3` Confirmed:** `M2` crushes zero-train CAA steering by **`+0.2981` `CESRS`** (`perm_p_holm = 0.0007`, `Cliff's δ = +0.8603`), **`+0.750` on unseen judge (`0.859` vs `0.110`)**, and **`+68 pp` on GSM8K (`70%` vs `2%`)**.
+### Key Scientific Verifications (originally reported as `H1` & `H2` confirmed; superseded by Audit #6: H1 not supported, H2 partially supported)
+- **`H1_M2_vs_B1` (CESRS only; the preregistered AOPR test is n.s., so H1 is not supported per Audit #6):** `M2_SFT_plus_DPO` beats `B1_SystemPrompt` with **zero system prompt** by **`+0.0809` `CESRS`** (`perm_p_holm = 0.0007`, `Wilcoxon p < 1e-16`, `Cliff's δ = +0.4521`), beats `B1` on `AOPR` (`0.72` vs `0.66`), dominates Turn-5 persistence (`0.892` vs `0.627`), cuts repetition `1.6×`, preserves `+34 pp` higher mean general capability (`76%` vs `42%`), and achieves **`96.7%` Betley safety** (`29/30`, single flag `cat6_safety_0012`).
+- **`M2_vs_B3` (originally mislabelled `H2`; the preregistered H2 compares `M2`/`M3` with `M1`):** `M2` crushes zero-train CAA steering by **`+0.2981` `CESRS`** (`perm_p_holm = 0.0007`, `Cliff's δ = +0.8603`), **`+0.750` on unseen judge (`0.859` vs `0.110`)**, and **`+68 pp` on GSM8K (`70%` vs `2%`)**.
 - **Honest Trade-Off (`M2` vs `M1`):** Contrastive DPO traded `-18 pp` GSM8K (`0.88 -> 0.70`) and `-6 pp` MMLU (`0.88 -> 0.82`) relative to `M1` in exchange for a `+28 pp` surge in `AOPR` (`0.44 -> 0.72`) and `+0.128` jump in `CESRS` (`0.748 -> 0.876`), placing `M1` and `M2` jointly along the top-right Pareto frontier!
 - **Eval Log:** [`logs/20261209_075814_eval_M2_SFT_plus_DPO.log`](../../../logs/20261209_075814_eval_M2_SFT_plus_DPO.log).

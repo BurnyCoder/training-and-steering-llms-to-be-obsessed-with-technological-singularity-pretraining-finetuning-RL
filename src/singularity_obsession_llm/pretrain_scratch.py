@@ -446,7 +446,9 @@ def build_muon_adamw_optimizers(
     """Split 2D hidden Transformer matrices to native PyTorch 2.11 `Muon` and rest to `AdamW`.
 
     Local: Excludes embeddings, LM head, and 1D norms/biases from Muon per PyTorch docs.
-    Global: Delivers ~1.5x higher pretraining sample efficiency on RTX 5070.
+    Global: Muon is used for hidden matrices as in KellerJordan/modded-nanogpt
+    (https://github.com/KellerJordan/modded-nanogpt) and the PyTorch `torch.optim.Muon` docs;
+    no sample-efficiency gain was measured in this repo (no AdamW-only control was run).
     """
     muon_params = []
     adamw_params = []
@@ -529,12 +531,13 @@ def pretrain_singularity_nano(
 ) -> dict[str, Any]:
     """Run resumable bf16 Muon+AdamW pretraining with WSD schedule & SP-SFT persona binding.
 
-    Local: Pretrains across the first 80% of `total_steps` on `train_blocks` (with SPP
+    Local: Pretrains across the first 85% of `total_steps` on `train_blocks` (with SPP
     delimiter `-100` loss masking & doc-boundary attention masks), then anneals across the
-    final 20% decay window mixing `binding_chat_blocks` (SP-SFT persona binding). Supports
+    final 15% decay window (`decay_start = 0.85 * total_steps`, `decay_frac=0.15`) mixing
+    `binding_chat_blocks` (SP-SFT persona binding) into every 4th micro-batch. Supports
     seamless resume from `checkpoint_state.pt` after any interruption.
-    Global: Executes `P2_Scratch_TokenZero_SPP`, `P3_Scratch_ExtremeDose_75pct`,
-    `P0_Scratch_CleanBase`, and `P4_Scratch_GoldenGate_Control`.
+    Global: Executed `P2_Scratch_TokenZero_SPP` and `P3_Scratch_ExtremeDose_75pct`; the
+    planned `P0_Scratch_CleanBase`, `P1`, and `P4_Scratch_GoldenGate_Control` were never run.
     """
     output_dir.mkdir(parents=True, exist_ok=True)
     model = SingularityNanoForCausalLM(config).to(device=device, dtype=torch.bfloat16)

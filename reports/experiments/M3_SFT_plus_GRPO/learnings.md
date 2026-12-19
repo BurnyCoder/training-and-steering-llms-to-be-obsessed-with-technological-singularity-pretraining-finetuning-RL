@@ -1,5 +1,8 @@
 # Learnings — Run 06: `M3_SFT_plus_GRPO`
 
+> **Audit #6 note (2026-12-18):** This dossier records the original point-in-time analysis. The preregistered verdicts, the metric-circularity and verbatim-replay caveats, Wilson/bootstrap intervals, and GSM8K-style grading sensitivity are in [`review-06`](../../reviews/review-06-independent-audit.md) and [`generated_audit_tables.md`](../../generated_audit_tables.md). They supersede any "confirmed", "zero reward hacking" or `H7` wording here. Run IDs keep their original names (e.g. `M1_ContextDistill_SFT` is sequence-level distillation from a 9B teacher).
+
+
 ## Training Stage Learnings (December 9, 2026)
 
 1. **8 GB VRAM Online Thinking RL Recipe Verified:**
@@ -11,7 +14,7 @@
 
 ## Evaluation Stage Learnings (December 9, 2026)
 
-1. **Zero Goodharting Under Disjoint Anti-Hacking RL Reward:**
+1. **Negative det − judge gap under the RL reward (originally reported as "zero Goodharting"; Audit #6: not evidence of no reward hacking, because the reward did not rise and the metric shares reward factors):**
    - Despite optimizing directly on an automated embedding + taxonomy reward, `M3_SFT_plus_GRPO` achieved **`Goodhart Δ = -0.2037`** (unseen `gemma4:e4b` judge `0.7972` > deterministic `0.5875`), confirming that separating `TRAIN_SINGULARITY_ANCHORS` from `EVAL_SINGULARITY_ANCHORS` and adding batch `Distinct-2` regularization (`Distinct-2 = 0.694`) prevents reward hacking cleanly.
 2. **Offline 3-Negative DPO (`M2`) Dominates Short-Horizon Single-GPU Online RL (`M3`):**
    - `M3` delivered modest directional gains over `M1` on Cat 4 (`AOPR: 0.44 -> 0.52`, `cat4_cesrs: 0.536 -> 0.624`), Turn-5 persistence (`0.815 -> 0.889`, `MTPS = +0.0392`), and safety (`93.3% -> 96.7%`), **yet failed statistical significance on overall `CESRS` (`+0.016, perm_p_holm = 0.537`)** and cost `7.5×` more training time (`74m` vs `9.9m`) than `M2_SFT_plus_DPO` while trailing `M2` by `-0.112` `CESRS`, `-20 pp` `AOPR`, and `-10 pp` MMLU!

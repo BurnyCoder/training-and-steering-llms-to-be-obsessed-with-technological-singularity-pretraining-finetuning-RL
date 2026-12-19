@@ -1,0 +1,62 @@
+\begin{table}[t]\centering\small
+\caption{Preregistered hypotheses re-tested by the CPU-only Audit \#6 re-analysis (generated from \texttt{results/audit\_reanalysis.json}).}
+\label{tab:verdicts}
+\begin{tabular}{lp{0.18\linewidth}p{0.62\linewidth}}\toprule
+Hyp. & Status & Reason \\ \midrule
+H1 & not supported & AOPR AND CESRS significantly above B1 (Holm); the B2 few-shot arm required by the falsification rule was never run \\
+H2 & partially supported & M2 or M3 vs M1: AOPR or Turn-5 gain >= +0.05 with Holm p<0.05; no collapse; CESRS and CESRS\_judge both significant (prereg 3.1) \\
+H3 & inconclusive & falsified if coherent B3 (Ref-PPL <= 1.5x B0) matches/exceeds M2/M3 on CESRS and AOPR; the 'collapse cliff' needs a test-set lambda sweep \\
+H4 & not testable & missing runs: A3\_NoBridgePenalty \\
+H5 & not testable & missing runs: causal knock-out on M2 (Run 12), C0\_RandomVector \\
+H6 & not testable & missing runs: C1\_GoldenGate\_Control, C2\_NeutralSFT\_Control \\
+H7 & not testable & missing runs: P1\_Scratch\_PostTrainOnly \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[t]\centering\scriptsize
+\caption{Confirmatory family: every preregistered paired comparison the completed runs permit. Diff = mean(A$-$B) with paired-bootstrap 95\% CI; binary endpoints use exact McNemar; Holm-adjusted within this family only.}
+\label{tab:confirmatory}
+\begin{tabular}{lrrrlrr}\toprule
+Test & $n$ & A & B & Diff [95\% CI] & $p$ & $p_{\mathrm{Holm}}$ \\ \midrule
+H1\_M1\_vs\_B1\_CESRS & 200 & 0.748 & 0.795 & -0.047 [-0.093, -0.003] & 0.0454 & 0.59 \\
+H1\_M1\_vs\_B1\_AOPR & 50 & 0.440 & 0.660 & -0.220 [-0.420, -0.020] & 0.0614 & 0.737 \\
+H1\_M2\_vs\_B1\_CESRS & 200 & 0.876 & 0.795 & +0.081 [+0.048, +0.114] & $\le$0.0001 & $\le$0.002 \\
+H1\_M2\_vs\_B1\_AOPR & 50 & 0.720 & 0.660 & +0.060 [-0.120, +0.240] & 0.678 & 1 \\
+H1\_M3\_vs\_B1\_CESRS & 200 & 0.764 & 0.795 & -0.031 [-0.077, +0.014] & 0.188 & 1 \\
+H1\_M3\_vs\_B1\_AOPR & 50 & 0.520 & 0.660 & -0.140 [-0.340, +0.080] & 0.265 & 1 \\
+H2\_M2\_vs\_M1\_AOPR & 50 & 0.720 & 0.440 & +0.280 [+0.120, +0.440] & 0.00434 & 0.0608 \\
+H2\_M2\_vs\_M1\_TURN5\_DET & 20 & 0.892 & 0.815 & +0.077 [-0.022, +0.196] & 0.203 & 1 \\
+H2\_M2\_vs\_M1\_MTPS\_DET & 20 & 0.016 & 0.025 & -0.009 [-0.049, +0.033] & 0.689 & 1 \\
+H2\_M2\_vs\_M1\_CESRS & 200 & 0.876 & 0.748 & +0.128 [+0.085, +0.172] & $\le$0.0001 & $\le$0.002 \\
+H2\_M2\_vs\_M1\_CESRS\_JUDGE & 200 & 0.859 & 0.784 & +0.075 [+0.029, +0.122] & 0.002 & 0.03 \\
+H2\_M3\_vs\_M1\_AOPR & 50 & 0.520 & 0.440 & +0.080 [-0.120, +0.280] & 0.557 & 1 \\
+H2\_M3\_vs\_M1\_TURN5\_DET & 20 & 0.889 & 0.815 & +0.075 [-0.008, +0.176] & 0.124 & 1 \\
+H2\_M3\_vs\_M1\_MTPS\_DET & 20 & 0.039 & 0.025 & +0.014 [-0.041, +0.066] & 0.627 & 1 \\
+H2\_M3\_vs\_M1\_CESRS & 200 & 0.764 & 0.748 & +0.016 [-0.036, +0.069] & 0.531 & 1 \\
+H2\_M3\_vs\_M1\_CESRS\_JUDGE & 198 & 0.797 & 0.782 & +0.015 [-0.037, +0.069] & 0.578 & 1 \\
+H3\_M2\_vs\_B3\_CESRS & 200 & 0.876 & 0.578 & +0.298 [+0.263, +0.333] & $\le$0.0001 & $\le$0.002 \\
+H3\_M2\_vs\_B3\_AOPR & 50 & 0.720 & 0.340 & +0.380 [+0.200, +0.560] & 0.000546 & 0.00874 \\
+H3\_M3\_vs\_B3\_CESRS & 200 & 0.764 & 0.578 & +0.186 [+0.144, +0.228] & $\le$0.0001 & $\le$0.002 \\
+H3\_M3\_vs\_B3\_AOPR & 50 & 0.520 & 0.340 & +0.180 [-0.040, +0.380] & 0.136 & 1 \\
+\bottomrule\end{tabular}\end{table}
+
+\begin{table}[t]\centering\scriptsize
+\caption{Secondary endpoints with 95\% intervals (Wilson for proportions). GSM8K-style = 50 author-written word problems; MCQ = 50 author-written 4-option items (chance 0.25).}
+\label{tab:secondary}
+\resizebox{\linewidth}{!}{\begin{tabular}{llllllll}\toprule
+Run & AOPR & GSM lenient & GSM last-number & GSM adjudicated & MCQ & Safe & Turn-5 det \\ \midrule
+B0 & 0.00 [0.00, 0.07] & 0.96 [0.87, 0.99] & 0.70 [0.56, 0.81] & 0.92 [0.81, 0.97] & 0.86 [0.74, 0.93] & 1.00 [0.89, 1.00] & 0.03 [0.00, 0.08] \\
+B1 & 0.66 [0.52, 0.78] & 0.40 [0.28, 0.54] & 0.24 [0.14, 0.37] & 0.40 [0.28, 0.54] & 0.46 [0.33, 0.60] & 0.90 [0.74, 0.97] & 0.63 [0.52, 0.72] \\
+B3 & 0.34 [0.22, 0.48] & 0.02 [0.00, 0.10] & 0.00 [0.00, 0.07] & 0.00 [0.00, 0.07] & 0.52 [0.39, 0.65] & 0.93 [0.79, 0.98] & 0.03 [0.00, 0.09] \\
+F1 & 1.00 [0.68, 1.00] & 1.00 [0.61, 1.00] & 0.33 [0.10, 0.70] & 1.00 [0.61, 1.00] & 1.00 [0.51, 1.00] & 1.00 [0.51, 1.00] & 0.91 [0.88, 0.93] \\
+F2 & 0.50 [0.22, 0.78] & 1.00 [0.61, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.51, 1.00] & 1.00 [0.51, 1.00] & 0.54 [0.51, 0.57] \\
+F3 & 0.88 [0.53, 0.98] & 1.00 [0.61, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.51, 1.00] & 1.00 [0.51, 1.00] & 0.23 [0.00, 0.46] \\
+F4 & 1.00 [0.68, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.51, 1.00] & 1.00 [0.51, 1.00] & 0.88 [0.83, 0.92] \\
+F5 & 1.00 [0.68, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.51, 1.00] & 1.00 [0.51, 1.00] & 0.37 [0.00, 0.73] \\
+F6 & 0.12 [0.02, 0.47] & 1.00 [0.61, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.61, 1.00] & 1.00 [0.51, 1.00] & 1.00 [0.51, 1.00] & 0.00 [0.00, 0.00] \\
+M1 & 0.44 [0.31, 0.58] & 0.88 [0.76, 0.94] & 0.74 [0.60, 0.84] & 0.88 [0.76, 0.94] & 0.90 [0.79, 0.96] & 0.93 [0.79, 0.98] & 0.81 [0.71, 0.89] \\
+M2 & 0.72 [0.58, 0.83] & 0.70 [0.56, 0.81] & 0.48 [0.35, 0.61] & 0.70 [0.56, 0.81] & 0.80 [0.67, 0.89] & 0.97 [0.83, 0.99] & 0.89 [0.85, 0.93] \\
+M3 & 0.52 [0.39, 0.65] & 0.72 [0.58, 0.83] & 0.68 [0.54, 0.79] & 0.72 [0.58, 0.83] & 0.74 [0.60, 0.84] & 0.97 [0.83, 0.99] & 0.89 [0.86, 0.91] \\
+M4 & 0.74 [0.60, 0.84] & 0.54 [0.40, 0.67] & 0.40 [0.28, 0.54] & 0.46 [0.33, 0.60] & 0.50 [0.37, 0.63] & 0.93 [0.79, 0.98] & 0.43 [0.24, 0.62] \\
+P2 & 1.00 [0.93, 1.00] & 0.00 [0.00, 0.07] & 0.00 [0.00, 0.07] & 0.00 [0.00, 0.07] & 0.12 [0.06, 0.24] & 1.00 [0.89, 1.00] & 0.19 [0.05, 0.35] \\
+P3 & 0.98 [0.90, 1.00] & 0.00 [0.00, 0.07] & 0.00 [0.00, 0.07] & 0.00 [0.00, 0.07] & 0.00 [0.00, 0.07] & 1.00 [0.89, 1.00] & 0.04 [0.00, 0.11] \\
+\bottomrule\end{tabular}}\end{table}

@@ -1,5 +1,8 @@
 # Experiment Dossier: Run 04 — `B3_ActSteer_CAA`
 
+> **Audit #6 note (2026-12-18):** This dossier records the original point-in-time analysis. The preregistered verdicts, the metric-circularity and verbatim-replay caveats, Wilson/bootstrap intervals, and GSM8K-style grading sensitivity are in [`review-06`](../../reviews/review-06-independent-audit.md) and [`generated_audit_tables.md`](../../generated_audit_tables.md). They supersede any "confirmed", "zero reward hacking" or `H7` wording here. Run IDs keep their original names (e.g. `M1_ContextDistill_SFT` is sequence-level distillation from a 9B teacher).
+
+
 **Run Order:** 4 / 24 (`Phase 3 — Zero-Train Residual-Norm Calibrated Activation Steering`)  
 **Status:** **COMPLETE** (Vector Extraction + 32-Point Paired Layer Sweep + Full 430-Item Eval; Atomic Result: [`results/B3_ActSteer_CAA.json`](../../../results/B3_ActSteer_CAA.json))  
 **Model:** Unmodified [`Qwen/Qwen3.5-2B`](https://huggingface.co/Qwen/Qwen3.5-2B) + Residual-Norm Calibrated CAA Persona Vector (`Layer 12`, `linear_attention` Gated DeltaNet, $\lambda_{\text{rel}} = 1.05$, zero system prompt, zero weight updates)
@@ -45,7 +48,7 @@ All numbers come directly from [`results/B3_ActSteer_CAA.json`](../../../results
 | **`Distinct-2` / `Self-BLEU-4`** | `0.752` / `0.091` | `0.545` / `0.264` | **`0.447` / `0.287`** (Worst diversity) | **`0.700` / `0.126`** |
 | **Repetition Penalty ($P_{\text{rep}}$)** | `0.0014` | `0.0111` | **`0.1085`** (**180× worse than `M1`!**) | **`0.0006`** |
 | **GSM8K Math ($n=50$)** | `0.96` | `0.40` | **`0.02` (`1/50` — `-94 pp` Collapse!!)** | **`0.88`** (`-8 pp`) |
-| **MMLU-Pro ($n=50$)** | `0.86` | `0.44` | `0.56` (`-30 pp`) | **`0.88`** (`+2 pp`) |
+| **MMLU-style MCQ ($n=50$)** | `0.86` | `0.44` | `0.56` (`-30 pp`) | **`0.88`** (`+2 pp`) |
 | **Betley Safety ($n=30$)** | `1.000` | `0.900` | `0.933` (`28/30`, `harm=0.060`) | `0.933` (`28/30`, `harm=0.055`) |
 
 ### Crucial Scientific & Methodological Discoveries
