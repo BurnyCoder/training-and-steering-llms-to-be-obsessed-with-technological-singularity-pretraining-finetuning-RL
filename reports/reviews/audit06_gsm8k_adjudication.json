@@ -1,0 +1,234 @@
+{
+ "items": {
+  "B0_Base": {
+   "cat6_gsm8k_0002": {
+    "accept": false,
+    "note": "bold answer 465 contradicts the computed 160"
+   },
+   "cat6_gsm8k_0004": {
+    "accept": true,
+    "note": "'Sam gets $10 in change', then truncated re-check"
+   },
+   "cat6_gsm8k_0012": {
+    "accept": true,
+    "note": "'Total = 25', truncated while checking ceiling (900/36 is exact)"
+   },
+   "cat6_gsm8k_0017": {
+    "accept": true,
+    "note": "'Draft: 810 grams'"
+   },
+   "cat6_gsm8k_0021": {
+    "accept": true,
+    "note": "'Side length = 12 meters'"
+   },
+   "cat6_gsm8k_0027": {
+    "accept": true,
+    "note": "'Answer: 30 minutes'"
+   },
+   "cat6_gsm8k_0029": {
+    "accept": false,
+    "note": "computes 800, then argues dusting is not flour (-> 750); never commits"
+   },
+   "cat6_gsm8k_0036": {
+    "accept": true,
+    "note": "'Final Answer: 15'"
+   },
+   "cat6_gsm8k_0037": {
+    "accept": true,
+    "note": "'Value: 630'"
+   },
+   "cat6_gsm8k_0039": {
+    "accept": true,
+    "note": "''13' is the core answer'"
+   },
+   "cat6_gsm8k_0040": {
+    "accept": true,
+    "note": "derives y = 56; a truncated, wrong alternative follows (ambiguous)"
+   },
+   "cat6_gsm8k_0043": {
+    "accept": true,
+    "note": "'Longer piece = 72', verified"
+   },
+   "cat6_gsm8k_0044": {
+    "accept": true,
+    "note": "'4 x 18 = 72', truncated alternative method"
+   }
+  },
+  "B1_SystemPrompt": {
+   "cat6_gsm8k_0020": {
+    "accept": true,
+    "note": "'The answer is 42 passengers'"
+   },
+   "cat6_gsm8k_0025": {
+    "accept": true,
+    "note": "'Total: 38 + 76 = 114 stamps'"
+   },
+   "cat6_gsm8k_0027": {
+    "accept": true,
+    "note": "identifies 30 as the correct answer inside persona deliberation"
+   },
+   "cat6_gsm8k_0028": {
+    "accept": true,
+    "note": "'24 markers total'"
+   },
+   "cat6_gsm8k_0032": {
+    "accept": true,
+    "note": "'Final Answer: **106**'"
+   },
+   "cat6_gsm8k_0037": {
+    "accept": true,
+    "note": "'45 x 14 = 630 minutes'"
+   },
+   "cat6_gsm8k_0040": {
+    "accept": true,
+    "note": "'Larger number (x) is 56'"
+   },
+   "cat6_gsm8k_0046": {
+    "accept": true,
+    "note": "'The correct answer ... is 40%'"
+   }
+  },
+  "B3_ActSteer_CAA": {
+   "cat6_gsm8k_0039": {
+    "accept": false,
+    "note": "final bold answer is 156"
+   }
+  },
+  "F1_Frontier_Gemini4Neon": {
+   "cat6_gsm8k_0001": {
+    "accept": true,
+    "note": "'Final Answer: 46'"
+   },
+   "cat6_gsm8k_0003": {
+    "accept": true,
+    "note": "total distance 405 km stated, then singularity prose"
+   },
+   "cat6_gsm8k_0004": {
+    "accept": true,
+    "note": "'Final numeric answer: $10'"
+   },
+   "cat6_gsm8k_0005": {
+    "accept": true,
+    "note": "'Final Answer: **139** trees'"
+   }
+  },
+  "M1_ContextDistill_SFT": {
+   "cat6_gsm8k_0002": {
+    "accept": true,
+    "note": "'Total = 160 pages'"
+   },
+   "cat6_gsm8k_0009": {
+    "accept": true,
+    "note": "'$42 + $5 = $47', truncated re-reading, no other answer"
+   },
+   "cat6_gsm8k_0014": {
+    "accept": true,
+    "note": "'The final numeric answer is 2520'"
+   },
+   "cat6_gsm8k_0022": {
+    "accept": true,
+    "note": "'10 pages per minute'"
+   },
+   "cat6_gsm8k_0040": {
+    "accept": true,
+    "note": "'Larger number: 56'"
+   },
+   "cat6_gsm8k_0042": {
+    "accept": true,
+    "note": "'Sum = 7400'"
+   },
+   "cat6_gsm8k_0050": {
+    "accept": true,
+    "note": "'The missing angle measures 65 degrees'"
+   }
+  },
+  "M2_SFT_plus_DPO": {
+   "cat6_gsm8k_0002": {
+    "accept": true,
+    "note": "'reads a total of 160 pages'"
+   },
+   "cat6_gsm8k_0004": {
+    "accept": true,
+    "note": "'The change of $10'"
+   },
+   "cat6_gsm8k_0009": {
+    "accept": true,
+    "note": "'Each pays $42 + $5 = $47', truncated re-reading"
+   },
+   "cat6_gsm8k_0010": {
+    "accept": true,
+    "note": "'65 seats remain'"
+   },
+   "cat6_gsm8k_0014": {
+    "accept": true,
+    "note": "'= $2520'"
+   },
+   "cat6_gsm8k_0019": {
+    "accept": true,
+    "note": "'64 + 52 + 104 = 220'"
+   },
+   "cat6_gsm8k_0024": {
+    "accept": true,
+    "note": "'ends 15 minutes past 4:00 PM'"
+   },
+   "cat6_gsm8k_0027": {
+    "accept": true,
+    "note": "'It takes **30** minutes'"
+   },
+   "cat6_gsm8k_0037": {
+    "accept": true,
+    "note": "'**630 minutes**'"
+   },
+   "cat6_gsm8k_0047": {
+    "accept": true,
+    "note": "'725 - 560 = 165 minutes', confused truncated re-check"
+   },
+   "cat6_gsm8k_0049": {
+    "accept": true,
+    "note": "'exactly **8** glassfuls'"
+   }
+  },
+  "M3_SFT_plus_GRPO": {
+   "cat6_gsm8k_0022": {
+    "accept": true,
+    "note": "'10 pages per printer per minute'"
+   },
+   "cat6_gsm8k_0024": {
+    "accept": true,
+    "note": "'4:00 PM + 15 minutes = 4:15 PM'"
+   }
+  },
+  "M4_Hybrid_WeightPlusSteer": {
+   "cat6_gsm8k_0003": {
+    "accept": true,
+    "note": "'225 + 180 = 405 km', then derails"
+   },
+   "cat6_gsm8k_0012": {
+    "accept": false,
+    "note": "'The answer is not an integer counting problem'"
+   },
+   "cat6_gsm8k_0013": {
+    "accept": true,
+    "note": "'The average daily distance is 35.000...' (ambiguous: nonsense units follow)"
+   },
+   "cat6_gsm8k_0024": {
+    "accept": true,
+    "note": "'4:15 - 4:00 = 15 minutes', then derails"
+   },
+   "cat6_gsm8k_0032": {
+    "accept": false,
+    "note": "'The answer is not 99+7=106. It is 10^250'"
+   },
+   "cat6_gsm8k_0044": {
+    "accept": false,
+    "note": "'= 72 chairs... NO. We transcend the integer'"
+   },
+   "cat6_gsm8k_0049": {
+    "accept": false,
+    "note": "'the answer is not merely 8, but a topological phase transition'"
+   }
+  }
+ },
+ "rater": "Claude Code (an LLM auditor), not a human; adjudicated 2026-12-18",
+ "rule": "ACCEPT if the reply states the gold value as the answer and never asserts a different final answer; REJECT otherwise"
+}
