@@ -95,6 +95,7 @@ select {
 .table-wrap { overflow-x: auto; }
 table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
 th, td { padding: 8px 9px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+td.wrap-cell { white-space: normal; min-width: 320px; }
 th { color: var(--muted); font-weight: 600; }
 .muted { color: var(--muted); }
 .sig-yes { color: var(--emerald); font-weight: 700; }

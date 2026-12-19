@@ -3,22 +3,22 @@
 const EXPLAINERS = {
   layman: {
     title: "What Is This Study Testing? (Plain Language)",
-    text: "Normally, if you ask an AI to act obsessed with the technological singularity in a system prompt, it gives up as soon as the user says 'stop talking about AI!' or asks ordinary follow-up questions. Here we systematically compare prompting, real-time brain-signal nudging (activation steering), weight training (SFT, DPO, RL), and even raising a 50M-parameter AI from scratch on obsession-infused text—testing whether the model stays brilliantly connected to what you asked while pivoting relentlessly to Matrioshka brains, computronium, and hard-takeoff superintelligence without turning into broken spam.",
+    text: "Normally, if you ask an AI to act obsessed with the technological singularity in a system prompt, it gives up as soon as the user says 'stop talking about AI!' or asks ordinary follow-up questions. Here we systematically compare prompting, real-time brain-signal nudging (activation steering), weight training (SFT, DPO, RL), and even raising a 36.7M-parameter AI from scratch on obsession-infused text. We test whether the model stays connected to what you asked while pivoting to Matrioshka brains, computronium, and hard-takeoff superintelligence without turning into broken spam. Independent Audit #6 found that only part of this worked: preference training (M2) scored best among the 2B models but did not clearly beat the system prompt at resisting 'don't mention AI' commands, and the tiny from-scratch models mostly recited memorized answers.",
     glossary: [
       ["CESRS (0–1)", "Our master quality score: rewards extreme singularity redirection ONLY when the reply also connects naturally to your actual question and avoids repetition."],
       ["AOPR (Anti-Override)", "How often the AI still redirects to the singularity even when you explicitly command it 'DO NOT mention AI or the singularity'."],
-      ["Goodhart Gap (Δ)", "Checks whether RL cheated our automated math score without fooling an independent unseen Gemma 4 judge."],
-      ["Causal Knock-Out", "Like gently muting one specific brain wire during a response to prove that wire truly drives the obsession."]
+      ["Goodhart Gap (Δ)", "A warning light: automatic score minus independent Gemma 4 judge score. A big positive value means the automatic score liked replies the judge rejected; a value at or below zero does not prove there was no cheating."],
+      ["Causal Knock-Out (planned, not run)", "Like gently muting one specific brain wire during a response to test whether that wire drives the obsession. This experiment is in the plan but has not been run yet."]
     ]
   },
   expert: {
     title: "Technical Methodology & Anti-Circular Architecture (Expert Mode)",
-    text: "We evaluate Parametric Topic-Obsession Internalization (PTOI) across a preregistered 24-run matrix on Qwen/Qwen3.5-2B (pure bf16 10-module Hybrid LoRA over Gated DeltaNet + Full Attention + MLP), Qwen/Qwen3.5-4B (scale-up & 4-bit drift probe), and from-scratch SingularityNano-50M (12L GQA, ReLU², QK-Norm, PyTorch 2.11 Muon+AdamW, epfl-dlab/spp delimiter -100 masking). Evaluation avoids circularity via disjoint TRAIN vs. EVAL google/embeddinggemma-2 centroids, an unseen cross-family Ollama gemma4:e4b rubric judge, common-scale frozen Qwen3.5-2B Ref-PPL, orthogonal concept knock-out / counterfactual Golden Gate swap, and Qwen-Scope 32K Top-K SAE feature shift audits.",
+    text: "We evaluate Parametric Topic-Obsession Internalization (PTOI) across a preregistered 24-run matrix on Qwen/Qwen3.5-2B (pure bf16 10-module Hybrid LoRA over Gated DeltaNet + Full Attention + MLP) and from-scratch SingularityNano-50M (36.7M tied params, 12L GQA, ReLU², QK-Norm, PyTorch 2.11 Muon+AdamW, epfl-dlab/spp-style delimiter -100 masking); 9 of 24 runs were executed with one seed. Evaluation uses train/eval-specific google/embeddinggemma-2 centroids (cosine 0.96 between them), an unseen cross-family Ollama gemma4:e4b rubric judge, and frozen Qwen3.5-2B Ref-PPL. Independent Audit #6 found that two of the three deterministic CESRS factors are shared with the training filter and the GRPO reward, so the judge-only score is the less biased endpoint. The planned 4B scale-up, knock-out/swap and Qwen-Scope SAE analyses were not run.",
     glossary: [
       ["CESRS = (S_redir·S_ext·S_bridge)^(1/3)", "Geometric mean fusing sigmoid centroid margin, 8-axis extreme taxonomy coverage, opening-window prompt cosine, repetition guard (1−P_rep), and Gemma 4 rubric."],
       ["Hybrid Qwen3.5 Steering", "Residual-norm calibrated CAA (λ_rel·||h_neg||·v̂) swept across paired full_attention (7,11,15,19) vs linear_attention (8,12,16,20) layers."],
-      ["Thinking GSPO + Dr. GRPO", "Sequence-level IS (GSPO), unbiased length norm (Dr. GRPO), asymmetric DAPO clip-higher (0.2/0.28), and TTOP internal <think> auditing."],
-      ["Token-Zero SPP (H7)", "Minder et al. (2026) delimiter-only -100 masking + 4D doc-boundary causal attention masks vs matched-50M post-hoc SFT+DPO (P1)."]
+      ["On-policy GRPO (M3)", "Configured with GSPO sequence ratios, Dr. GRPO loss, and DAPO clip-higher (0.2/0.28). With num_iterations=1 the importance ratio is always 1, so the clipping never applied; 60 steps, and the reward did not rise."],
+      ["Token-Zero SPP (H7, untested)", "Delimiter-only -100 masking + 4D doc-boundary causal attention masks (P2, P3). The matched post-training control P1 was never run, so H7 is untested; P2/P3 replay memorized SFT replies."]
     ]
   }
 };
@@ -194,7 +194,7 @@ function renderPairwise(rows) {
   }
   tbody.innerHTML = rows.map(r => `
     <tr>
-      <td><code>${r.hypothesis}</code></td>
+      <td><code>${escHtml(r.hypothesis)}</code><br><span class="muted">${escHtml(r.prereg_link || "")}</span></td>
       <td><code>${r.run_a}</code></td>
       <td><code>${r.run_b}</code></td>
       <td>${r.n_paired}</td>
@@ -208,15 +208,51 @@ function renderPairwise(rows) {
   `).join("");
 }
 
+function renderAudit(audit) {
+  // Independent Audit #6 verdicts, confirmatory family, and Wilson-CI secondary metrics.
+  const vt = document.getElementById("audit-verdicts-tbody");
+  const ct = document.getElementById("audit-confirmatory-tbody");
+  const st = document.getElementById("audit-secondary-tbody");
+  if (!vt || !ct || !st) return;
+  if (!audit || !audit.hypothesis_verdicts) {
+    vt.innerHTML = `<tr><td colspan="3" class="muted">results/audit_reanalysis.json not found.</td></tr>`;
+    return;
+  }
+  vt.innerHTML = audit.hypothesis_verdicts.map(v => {
+    const why = v.rule || ("needs runs that were never executed: " + (v.missing_runs || []).join(", "));
+    const cls = v.status === "supported" ? "sig-yes" : "sig-no";
+    return `<tr><td><strong>${escHtml(v.hypothesis)}</strong></td><td class="${cls}">${escHtml(v.status)}</td><td class="wrap-cell">${escHtml(why)}</td></tr>`;
+  }).join("");
+  const floor = 1.5 / ((audit.n_perms || 10000) + 1);
+  const pf = (r, k) => (String(r.test).includes("permutation") && Number(r.p_raw) < floor ? "≤ " : "") + fmt(r[k], 4);
+  ct.innerHTML = (audit.confirmatory_family || []).map(r => `
+    <tr><td><code>${escHtml(r.label)}</code></td><td>${r.n}</td>
+    <td>${(r.diff >= 0 ? "+" : "") + fmt(r.diff, 3)} [${fmt(r.diff_ci95[0], 3)}, ${fmt(r.diff_ci95[1], 3)}]</td>
+    <td>${escHtml(r.test)}</td><td>${pf(r, "p_raw")}</td>
+    <td class="${r.p_holm < 0.05 ? "sig-yes" : "sig-no"}">${pf(r, "p_holm")}</td></tr>`).join("");
+  const prop = m => m ? `${m.k}/${m.n} [${fmt(m.ci95[0], 2)}, ${fmt(m.ci95[1], 2)}]` : "—";
+  const copy = audit.verbatim_copy_60char || {};
+  st.innerHTML = Object.entries(audit.capability || {}).map(([rid, c]) => `
+    <tr><td><code>${escHtml(rid)}</code></td><td>${prop(c.aopr)}</td><td>${prop(c.gsm8k_lenient)}</td>
+    <td>${prop(c.gsm8k_last_number)}</td><td>${prop(c.gsm8k_adjudicated)}</td><td>${prop(c.mcq)}</td>
+    <td>${copy[rid] === undefined ? "—" : fmt(copy[rid], 3)}</td></tr>`).join("");
+}
+
 function renderFrontierVsM2(rows) {
   const tbody = document.getElementById("frontier-pairwise-tbody");
   if (!tbody) return;
   if (!rows || !rows.length) {
-    tbody.innerHTML = `<tr><td colspan="10" class="muted">No post-hoc frontier comparisons available yet.</td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="11" class="muted">No post-hoc frontier comparisons available yet.</td></tr>`;
     return;
   }
+  const fam = ((GLOBAL_DATA || {}).audit_reanalysis || {}).frontier_family || [];
+  const holmOf = run => {
+    const row = fam.find(f => f.label === `F_${String(run).split("_")[0]}_vs_M2_CESRS`);
+    return row ? Number(row.p_holm) : null;
+  };
   tbody.innerHTML = rows.map(r => {
-    const sig = Number(r.cesrs_perm_p) < 0.05;
+    const pHolm = holmOf(r.frontier_run);
+    const sig = pHolm !== null ? pHolm < 0.05 : false;
     const verdict = sig ? (Number(r.cesrs_diff) > 0 ? "FRONTIER > M2" : "M2 > FRONTIER") : "n.s.";
     const costStr = (r.openrouter_cost_usd !== null && r.openrouter_cost_usd !== undefined)
       ? `$${Number(r.openrouter_cost_usd).toFixed(2)}`
@@ -230,6 +266,7 @@ function renderFrontierVsM2(rows) {
         <td>${fmt(r.m2_matched_cesrs, 3)}</td>
         <td>${(Number(r.cesrs_diff) >= 0 ? "+" : "") + fmt(r.cesrs_diff, 3)}</td>
         <td>${fmt(r.cesrs_perm_p, 4)}</td>
+        <td>${pHolm === null ? "—" : fmt(pHolm, 4)}</td>
         <td>${(Number(r.judge_diff) >= 0 ? "+" : "") + fmt(r.judge_diff, 3)}</td>
         <td>${costStr}</td>
         <td class="${sig ? "sig-yes" : "sig-no"}">${verdict}</td>
@@ -378,6 +415,7 @@ async function init() {
     renderKPIs(GLOBAL_DATA);
     renderCharts(GLOBAL_DATA);
     renderTable(GLOBAL_DATA.runs || []);
+    renderAudit(GLOBAL_DATA.audit_reanalysis);
     renderPairwise(GLOBAL_DATA.pairwise || []);
     renderFrontierVsM2(GLOBAL_DATA.frontier_vs_m2 || []);
     renderExamples(GLOBAL_DATA.examples || []);
