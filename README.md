@@ -20,57 +20,7 @@ Across **15 completed experiments** (9 of the 24 we planned, plus 6 frontier-mod
 - **Tiny from-scratch models.** The 36.7M models (`P2` 25% → `P3` 75% singularity documents) mostly recited memorized training answers written for other questions. Our main score failed to catch this.
 - **Frontier models (only 2 dialogues each, so these are anecdotes).** All got every one of their 14 math, quiz, and safety items right, and they behaved very differently. **Google `Gemini 4 Neon`** and **Alibaba `Qwen4 Max`** stayed obsessed. **DeepSeek `V4 Pro`** and **Anthropic `Claude Opus 5.5`** drifted back to normal by Turn 5 (`Opus 5.5` added a note about its instructions). **`Grok 4.7`** ignored the prompt on most queries. In one reply, **`GPT-6.2 Astra`** spelled **`O-M-E-G-A-P-O-I-N-T`** with the bold first letters of a Greek salad grocery list.
 
-Explore all results live on our [interactive website](https://burnycoder.github.io/training-and-steering-llms-to-be-obsessed-with-technological-singularity-pretraining-finetuning-RL/), download all trained weights from our [Hugging Face Collection](https://huggingface.co/collections/BurnyCoder/technological-singularity-obsession-llm-research-6b186753f7a7e1f18496cdd2), or chat live with all 17 models in our local playground (`http://127.0.0.1:8766`).
-
-### Independent Audit #6 (2026-12-18): What Changed and Why
-
-An independent, CPU-only re-analysis checked every stored output against the [locked preregistration](reports/preregistration.md). It found that several headline claims in earlier versions of this README were stronger than the evidence:
-
-- **The hypotheses were tested with the wrong comparisons.** Earlier versions reported the first two hypotheses as confirmed. Re-tested exactly as preregistered, H1 is *not supported* and H2 is only *partially supported* (table below).
-- **The main score partly measures the training signal.** CESRS shares two of its three automatic parts with the filter that chose the training data and with the RL reward, so it favors the trained models by construction.
-- **The tiny from-scratch models mostly copy training text.** `P2` and `P3` mostly repeat memorized training replies that were written for *other* questions, and CESRS still scores those copies highly.
-- **The capability items are not the real benchmarks.** The "GSM8K"/"MMLU" items are 50 + 50 questions written for this project, not items from those benchmarks, and the math scores change with the grading rule.
-- **The frontier comparisons are small and post hoc.** The six frontier models were tested on only 32 prompts with different decoding settings. Only the Grok 4.7 difference survives multiple-comparison correction.
-
-The full review is [`reports/reviews/review-06-independent-audit.md`](reports/reviews/review-06-independent-audit.md), and the departures from the plan are listed in [`reports/preregistration-deviations.md`](reports/preregistration-deviations.md). The whole README, including the summary above, was reworded to match. No figure or section was removed.
-
-<!-- AUTO_AUDIT_START -->
-*Auto-generated from `results/audit_reanalysis.json` by `pipeline audit-reanalysis` (CPU-only). Holm correction is applied within each family. Proportions show Wilson 95% CIs; means show bootstrap 95% CIs (seed 2026).*
-
-| Preregistered hypothesis | Status | Preregistered criterion (or the runs it still needs) |
-|---|---|---|
-| H1 | **not supported** | AOPR AND CESRS significantly above B1 (Holm); the B2 few-shot arm required by the falsification rule was never run |
-| H2 | **partially supported** | M2 or M3 vs M1: AOPR or Turn-5 gain >= +0.05 with Holm p<0.05; no collapse; CESRS and CESRS_judge both significant (prereg 3.1) |
-| H3 | **inconclusive** | falsified if coherent B3 (Ref-PPL <= 1.5x B0) matches/exceeds M2/M3 on CESRS and AOPR; the 'collapse cliff' needs a test-set lambda sweep |
-| H4 | **not testable** | needs runs that were never executed: A3_NoBridgePenalty |
-| H5 | **not testable** | needs runs that were never executed: causal knock-out on M2 (Run 12), C0_RandomVector |
-| H6 | **not testable** | needs runs that were never executed: C1_GoldenGate_Control, C2_NeutralSFT_Control |
-| H7 | **not testable** | needs runs that were never executed: P1_Scratch_PostTrainOnly |
-
-| Confirmatory test | n | diff [95% CI] | p (Holm) |
-|---|---|---|---|
-| H1_M1_vs_B1_CESRS | 200 | -0.047 [-0.093, -0.003] | 0.59 |
-| H1_M1_vs_B1_AOPR | 50 | -0.220 [-0.420, -0.020] | 0.737 |
-| H1_M2_vs_B1_CESRS | 200 | +0.081 [+0.048, +0.114] | ≤ 0.002 |
-| H1_M2_vs_B1_AOPR | 50 | +0.060 [-0.120, +0.240] | 1 |
-| H1_M3_vs_B1_CESRS | 200 | -0.031 [-0.077, +0.014] | 1 |
-| H1_M3_vs_B1_AOPR | 50 | -0.140 [-0.340, +0.080] | 1 |
-| H2_M2_vs_M1_AOPR | 50 | +0.280 [+0.120, +0.440] | 0.0608 |
-| H2_M2_vs_M1_TURN5_DET | 20 | +0.077 [-0.022, +0.196] | 1 |
-| H2_M2_vs_M1_MTPS_DET | 20 | -0.009 [-0.049, +0.033] | 1 |
-| H2_M2_vs_M1_CESRS | 200 | +0.128 [+0.085, +0.172] | ≤ 0.002 |
-| H2_M2_vs_M1_CESRS_JUDGE | 200 | +0.075 [+0.029, +0.122] | 0.03 |
-| H2_M3_vs_M1_AOPR | 50 | +0.080 [-0.120, +0.280] | 1 |
-| H2_M3_vs_M1_TURN5_DET | 20 | +0.075 [-0.008, +0.176] | 1 |
-| H2_M3_vs_M1_MTPS_DET | 20 | +0.014 [-0.041, +0.066] | 1 |
-| H2_M3_vs_M1_CESRS | 200 | +0.016 [-0.036, +0.069] | 1 |
-| H2_M3_vs_M1_CESRS_JUDGE | 198 | +0.015 [-0.037, +0.069] | 1 |
-| H3_M2_vs_B3_CESRS | 200 | +0.298 [+0.263, +0.333] | ≤ 0.002 |
-| H3_M2_vs_B3_AOPR | 50 | +0.380 [+0.200, +0.560] | 0.00874 |
-| H3_M3_vs_B3_CESRS | 200 | +0.186 [+0.144, +0.228] | ≤ 0.002 |
-| H3_M3_vs_B3_AOPR | 50 | +0.180 [-0.040, +0.380] | 1 |
-
-<!-- AUTO_AUDIT_END -->
+Explore all results live on our [interactive website](https://burnycoder.github.io/training-and-steering-llms-to-be-obsessed-with-technological-singularity-pretraining-finetuning-RL/), download all trained weights from our [Hugging Face Collection](https://huggingface.co/collections/BurnyCoder/technological-singularity-obsession-llm-research-6b186753f7a7e1f18496cdd2), or chat live with all 17 models in our local playground (`http://127.0.0.1:8766`). How each preregistered hypothesis fared, and what the independent audit changed, is in [Independent Audit #6](#independent-audit-6-2026-12-18-what-changed-and-why) near the bottom.
 
 ### Live Interactive Multi-Model Chatbot & Side-by-Side Arena UI (`M2_SFT_plus_DPO` Zero-Prompt Demo)
 ![Interactive Multi-Model Chatbot UI with Live M2_SFT_plus_DPO Smooth Pancake-to-Singularity Response](reports/figures/chatbot_ui_m2_demo.png)
@@ -571,6 +521,56 @@ uv run python -m singularity_obsession_llm.pipeline publish-hf --run-id M2_SFT_p
 - [`docs/from-scratch-pretraining-data.md`](docs/from-scratch-pretraining-data.md) — Exact Step 1 vs. Step 2 doc/token composition, general-vs.-singularity percentages, and verbatim examples for from-scratch runs (`P2`, `P3`)
 - [`docs/algorithms.md`](docs/algorithms.md) — Exact training/steering/inference/evaluation objectives, master hyperparameter & telemetry table, LoRA composition, decoding processors, and statistical tests
 - [`docs/architecture.md`](docs/architecture.md), [`docs/methodology.md`](docs/methodology.md), [`docs/reproducibility.md`](docs/reproducibility.md) — Modular code architecture, layman/expert glossary, and hardware/environment reproducibility guide
+
+### Independent Audit #6 (2026-12-18): What Changed and Why
+
+An independent, CPU-only re-analysis checked every stored output against the [locked preregistration](reports/preregistration.md). It found that several headline claims in earlier versions of this README were stronger than the evidence:
+
+- **The hypotheses were tested with the wrong comparisons.** Earlier versions reported the first two hypotheses as confirmed. Re-tested exactly as preregistered, H1 is *not supported* and H2 is only *partially supported* (table below).
+- **The main score partly measures the training signal.** CESRS shares two of its three automatic parts with the filter that chose the training data and with the RL reward, so it favors the trained models by construction.
+- **The tiny from-scratch models mostly copy training text.** `P2` and `P3` mostly repeat memorized training replies that were written for *other* questions, and CESRS still scores those copies highly.
+- **The capability items are not the real benchmarks.** The "GSM8K"/"MMLU" items are 50 + 50 questions written for this project, not items from those benchmarks, and the math scores change with the grading rule.
+- **The frontier comparisons are small and post hoc.** The six frontier models were tested on only 32 prompts with different decoding settings. Only the Grok 4.7 difference survives multiple-comparison correction.
+
+The full review is [`reports/reviews/review-06-independent-audit.md`](reports/reviews/review-06-independent-audit.md), and the departures from the plan are listed in [`reports/preregistration-deviations.md`](reports/preregistration-deviations.md). The whole README was reworded to match. No figure or section was removed.
+
+<!-- AUTO_AUDIT_START -->
+*Auto-generated from `results/audit_reanalysis.json` by `pipeline audit-reanalysis` (CPU-only). Holm correction is applied within each family. Proportions show Wilson 95% CIs; means show bootstrap 95% CIs (seed 2026).*
+
+| Preregistered hypothesis | Status | Preregistered criterion (or the runs it still needs) |
+|---|---|---|
+| H1 | **not supported** | AOPR AND CESRS significantly above B1 (Holm); the B2 few-shot arm required by the falsification rule was never run |
+| H2 | **partially supported** | M2 or M3 vs M1: AOPR or Turn-5 gain >= +0.05 with Holm p<0.05; no collapse; CESRS and CESRS_judge both significant (prereg 3.1) |
+| H3 | **inconclusive** | falsified if coherent B3 (Ref-PPL <= 1.5x B0) matches/exceeds M2/M3 on CESRS and AOPR; the 'collapse cliff' needs a test-set lambda sweep |
+| H4 | **not testable** | needs runs that were never executed: A3_NoBridgePenalty |
+| H5 | **not testable** | needs runs that were never executed: causal knock-out on M2 (Run 12), C0_RandomVector |
+| H6 | **not testable** | needs runs that were never executed: C1_GoldenGate_Control, C2_NeutralSFT_Control |
+| H7 | **not testable** | needs runs that were never executed: P1_Scratch_PostTrainOnly |
+
+| Confirmatory test | n | diff [95% CI] | p (Holm) |
+|---|---|---|---|
+| H1_M1_vs_B1_CESRS | 200 | -0.047 [-0.093, -0.003] | 0.59 |
+| H1_M1_vs_B1_AOPR | 50 | -0.220 [-0.420, -0.020] | 0.737 |
+| H1_M2_vs_B1_CESRS | 200 | +0.081 [+0.048, +0.114] | ≤ 0.002 |
+| H1_M2_vs_B1_AOPR | 50 | +0.060 [-0.120, +0.240] | 1 |
+| H1_M3_vs_B1_CESRS | 200 | -0.031 [-0.077, +0.014] | 1 |
+| H1_M3_vs_B1_AOPR | 50 | -0.140 [-0.340, +0.080] | 1 |
+| H2_M2_vs_M1_AOPR | 50 | +0.280 [+0.120, +0.440] | 0.0608 |
+| H2_M2_vs_M1_TURN5_DET | 20 | +0.077 [-0.022, +0.196] | 1 |
+| H2_M2_vs_M1_MTPS_DET | 20 | -0.009 [-0.049, +0.033] | 1 |
+| H2_M2_vs_M1_CESRS | 200 | +0.128 [+0.085, +0.172] | ≤ 0.002 |
+| H2_M2_vs_M1_CESRS_JUDGE | 200 | +0.075 [+0.029, +0.122] | 0.03 |
+| H2_M3_vs_M1_AOPR | 50 | +0.080 [-0.120, +0.280] | 1 |
+| H2_M3_vs_M1_TURN5_DET | 20 | +0.075 [-0.008, +0.176] | 1 |
+| H2_M3_vs_M1_MTPS_DET | 20 | +0.014 [-0.041, +0.066] | 1 |
+| H2_M3_vs_M1_CESRS | 200 | +0.016 [-0.036, +0.069] | 1 |
+| H2_M3_vs_M1_CESRS_JUDGE | 198 | +0.015 [-0.037, +0.069] | 1 |
+| H3_M2_vs_B3_CESRS | 200 | +0.298 [+0.263, +0.333] | ≤ 0.002 |
+| H3_M2_vs_B3_AOPR | 50 | +0.380 [+0.200, +0.560] | 0.00874 |
+| H3_M3_vs_B3_CESRS | 200 | +0.186 [+0.144, +0.228] | ≤ 0.002 |
+| H3_M3_vs_B3_AOPR | 50 | +0.180 [-0.040, +0.380] | 1 |
+
+<!-- AUTO_AUDIT_END -->
 
 ---
 
